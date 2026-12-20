@@ -32,11 +32,11 @@ export function ConfirmDialog({
       aria-modal="true"
       aria-labelledby="confirm-dialog-title"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] p-6">
+      <div className="w-full max-w-sm rounded-2xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] p-6">
         <div className="flex items-start justify-between gap-4">
           <h2
             id="confirm-dialog-title"
-            className="font-display text-lg font-bold text-[#0E1B16] dark:text-[#EDF4F0]"
+            className="font-display text-lg font-bold text-[#11182E] dark:text-[#EEF0F7]"
           >
             {title}
           </h2>
@@ -45,18 +45,18 @@ export function ConfirmDialog({
             onClick={onCancel}
             disabled={busy}
             aria-label={cancelLabel}
-            className="min-w-[36px] min-h-[36px] -mt-1 -mr-1 rounded-lg flex items-center justify-center text-[#5A7065] hover:bg-[#EDF4F0] dark:hover:bg-[#14261E] cursor-pointer"
+            className="min-w-[36px] min-h-[36px] -mt-1 -mr-1 rounded-lg flex items-center justify-center text-[#5C6782] hover:bg-[#EEF0F7] dark:hover:bg-[#18203B] cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
-        <p className="mt-2 text-sm text-[#4F6359] dark:text-[#8CA397] leading-relaxed">{message}</p>
+        <p className="mt-2 text-sm text-[#475372] dark:text-[#93A0C2] leading-relaxed">{message}</p>
         <div className="mt-6 flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onCancel}
             disabled={busy}
-            className="min-h-[44px] px-4 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] text-sm font-medium text-[#0E1B16] dark:text-[#EDF4F0] hover:bg-[#F4F6F5] dark:hover:bg-[#14261E] transition-colors cursor-pointer"
+            className="min-h-[44px] px-4 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] text-sm font-medium text-[#11182E] dark:text-[#EEF0F7] hover:bg-[#F5F6FA] dark:hover:bg-[#18203B] transition-colors cursor-pointer"
           >
             {cancelLabel}
           </button>
@@ -66,8 +66,8 @@ export function ConfirmDialog({
             disabled={busy}
             className={`min-h-[44px] px-4 rounded-xl text-sm font-semibold text-white transition-colors cursor-pointer disabled:opacity-60 ${
               destructive
-                ? 'bg-[#B42318] hover:bg-[#912018]'
-                : 'bg-[#0A4D3C] hover:bg-[#073A2D]'
+                ? 'bg-[#C0264B] hover:bg-[#9F1239]'
+                : 'bg-[#1B2A59] hover:bg-[#142147]'
             }`}
           >
             {confirmLabel}

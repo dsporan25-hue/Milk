@@ -172,25 +172,25 @@ class MainActivity : Activity() {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#F4F6F5"))
+            setBackgroundColor(Color.parseColor("#F5F6FA"))
             setPadding(pad, pad, pad, pad)
             addView(TextView(this@MainActivity).apply {
                 text = "Milk Khata"
                 textSize = 24f
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.parseColor("#0A4D3C"))
+                setTextColor(Color.parseColor("#1B2A59"))
                 gravity = Gravity.CENTER
             })
             addView(TextView(this@MainActivity).apply {
                 text = message
                 textSize = 14f
-                setTextColor(Color.parseColor("#354A40"))
+                setTextColor(Color.parseColor("#475372"))
                 gravity = Gravity.CENTER
                 setPadding(0, (14 * dp).toInt(), 0, (24 * dp).toInt())
             })
             addView(Button(this@MainActivity).apply {
                 text = "Retry"
-                setBackgroundColor(Color.parseColor("#0A4D3C"))
+                setBackgroundColor(Color.parseColor("#1B2A59"))
                 setTextColor(Color.WHITE)
                 setOnClickListener {
                     MilkKhataApp.clearCrashTrace(this@MainActivity)
@@ -215,7 +215,7 @@ class MainActivity : Activity() {
         }
 
         val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#F4F6F5"))
+            setBackgroundColor(Color.parseColor("#F5F6FA"))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -245,7 +245,7 @@ class MainActivity : Activity() {
 
         try {
             val wv = WebView(this).apply {
-                setBackgroundColor(Color.parseColor("#F4F6F5"))
+                setBackgroundColor(Color.parseColor("#F5F6FA"))
                 overScrollMode = View.OVER_SCROLL_NEVER
                 layoutParams = FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,

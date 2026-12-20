@@ -119,7 +119,7 @@ export interface LedgerTotals {
 }
 
 export const BRAND_ASSETS = {
-  logo: '/src/assets/images/milk_khata_logo_v2_1797790638321.jpg',
-  splash: '/src/assets/images/milk_khata_splash_v2_1797790639585.jpg',
-  editorial: '/src/assets/images/milk_khata_editorial_v2_1797790638930.jpg',
+  logo: '/src/assets/images/milk_khata_logo_v3_clean.png',
+  splash: '/src/assets/images/milk_khata_splash_v3_1797791188759.jpg',
+  editorial: '/src/assets/images/milk_khata_editorial_v3_1797791187969.jpg',
 };

@@ -76,32 +76,32 @@ export function CreateGroupView({
 
   if (createdGroup) {
     return (
-      <div className="max-w-lg mx-auto rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] p-8 text-center">
-        <div className="w-12 h-12 rounded-2xl bg-[#EAF3EF] dark:bg-[#142B22] text-[#0A4D3C] dark:text-[#34D399] flex items-center justify-center mx-auto">
+      <div className="max-w-lg mx-auto rounded-2xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] p-8 text-center">
+        <div className="w-12 h-12 rounded-2xl bg-[#EAEEF8] dark:bg-[#1A2342] text-[#1B2A59] dark:text-[#818CF8] flex items-center justify-center mx-auto">
           <Check className="w-6 h-6" />
         </div>
-        <h1 className="mt-4 font-display text-2xl font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
+        <h1 className="mt-4 font-display text-2xl font-bold text-[#11182E] dark:text-[#EEF0F7]">
           {isBn ? 'গ্রুপ তৈরি সফল হয়েছে' : 'Group Created'}
         </h1>
-        <p className="mt-2 text-sm text-[#5A7065] dark:text-[#8CA397]">
+        <p className="mt-2 text-sm text-[#5C6782] dark:text-[#93A0C2]">
           {isBn
             ? 'নতুন সদস্য যোগ করতে এই গ্রুপ আইডি এবং আপনার নির্ধারিত পাসওয়ার্ড শেয়ার করুন।'
             : 'Share this Group ID along with the group password so invited members can join.'}
         </p>
 
-        <div className="mt-6 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-[#F4F6F5] dark:bg-[#08100D] p-4 flex items-center justify-between gap-3">
+        <div className="mt-6 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-[#F5F6FA] dark:bg-[#0B0F1E] p-4 flex items-center justify-between gap-3">
           <div className="text-left">
-            <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">{t.groupId}</p>
-            <p className="text-xl font-bold font-mono tracking-wider text-[#0A4D3C] dark:text-[#34D399]">
+            <p className="text-xs text-[#5C6782] dark:text-[#93A0C2]">{t.groupId}</p>
+            <p className="text-xl font-bold font-mono tracking-wider text-[#1B2A59] dark:text-[#818CF8]">
               {createdGroup.groupId}
             </p>
           </div>
           <button
             type="button"
             onClick={handleCopy}
-            className="min-h-[42px] px-4 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] text-sm font-medium text-[#0E1B16] dark:text-[#EDF4F0] inline-flex items-center gap-2 cursor-pointer"
+            className="min-h-[42px] px-4 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] text-sm font-medium text-[#11182E] dark:text-[#EEF0F7] inline-flex items-center gap-2 cursor-pointer"
           >
-            {copied ? <Check className="w-4 h-4 text-[#0A4D3C] dark:text-[#34D399]" /> : <Copy className="w-4 h-4" />}
+            {copied ? <Check className="w-4 h-4 text-[#1B2A59] dark:text-[#818CF8]" /> : <Copy className="w-4 h-4" />}
             {copied ? t.copied : t.copyId}
           </button>
         </div>
@@ -109,7 +109,7 @@ export function CreateGroupView({
         <button
           type="button"
           onClick={() => onOpenGroup(createdGroup)}
-          className="mt-6 w-full min-h-[46px] rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold transition-colors cursor-pointer"
+          className="mt-6 w-full min-h-[46px] rounded-xl bg-[#1B2A59] hover:bg-[#142147] text-white text-sm font-semibold transition-colors cursor-pointer"
         >
           {isBn ? 'গ্রুপ ড্যাশবোর্ড খুলুন' : 'Open Group Dashboard'}
         </button>
@@ -124,15 +124,15 @@ export function CreateGroupView({
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="min-w-[44px] min-h-[44px] rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] flex items-center justify-center text-[#0E1B16] dark:text-[#EDF4F0] hover:bg-[#EDF4F0] dark:hover:bg-[#14261E] cursor-pointer"
+          className="min-w-[44px] min-h-[44px] rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] flex items-center justify-center text-[#11182E] dark:text-[#EEF0F7] hover:bg-[#EEF0F7] dark:hover:bg-[#18203B] cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[#0E1B16] dark:text-[#EDF4F0]">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#11182E] dark:text-[#EEF0F7]">
             {t.createGroup}
           </h1>
-          <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">
+          <p className="text-xs text-[#5C6782] dark:text-[#93A0C2]">
             {isBn
               ? 'পাসওয়ার্ড সার্ভারে সুরক্ষিতভাবে হ্যাশ করা হয়, প্লেইনটেক্সটে সংরক্ষিত হয় না।'
               : 'Passwords are salted and hashed on the server — never stored as plain text.'}
@@ -142,11 +142,11 @@ export function CreateGroupView({
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] overflow-hidden"
+        className="rounded-2xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] overflow-hidden"
       >
         <div className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
+            <label className="block text-xs font-medium text-[#5C6782] dark:text-[#93A0C2] mb-1.5">
               {t.groupName} *
             </label>
             <input
@@ -155,12 +155,12 @@ export function CreateGroupView({
               value={groupName}
               onChange={(e) => setGroupName(e.target.value)}
               placeholder={isBn ? 'যেমন: সাভার ডেইরি সমবায়' : 'e.g. Savar Dairy Cooperative'}
-              className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
+              className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-transparent text-sm text-[#11182E] dark:text-[#EEF0F7] focus:outline-none focus:border-[#1B2A59]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
+            <label className="block text-xs font-medium text-[#5C6782] dark:text-[#93A0C2] mb-1.5">
               {t.groupDescription}
             </label>
             <textarea
@@ -168,12 +168,12 @@ export function CreateGroupView({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder={isBn ? 'গ্রুপের সংক্ষিপ্ত বিবরণ...' : 'Brief description of this accounting group...'}
-              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
+              className="w-full px-3.5 py-2.5 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-transparent text-sm text-[#11182E] dark:text-[#EEF0F7] focus:outline-none focus:border-[#1B2A59]"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
+            <label className="block text-xs font-medium text-[#5C6782] dark:text-[#93A0C2] mb-1.5">
               {t.adminName} *
             </label>
             <input
@@ -181,13 +181,13 @@ export function CreateGroupView({
               required
               value={adminName}
               onChange={(e) => setAdminName(e.target.value)}
-              className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
+              className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-transparent text-sm text-[#11182E] dark:text-[#EEF0F7] focus:outline-none focus:border-[#1B2A59]"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
+              <label className="block text-xs font-medium text-[#5C6782] dark:text-[#93A0C2] mb-1.5">
                 {t.groupPassword} *
               </label>
               <input
@@ -197,11 +197,11 @@ export function CreateGroupView({
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Min 6 chars"
-                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
+                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-transparent text-sm text-[#11182E] dark:text-[#EEF0F7] focus:outline-none focus:border-[#1B2A59]"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
+              <label className="block text-xs font-medium text-[#5C6782] dark:text-[#93A0C2] mb-1.5">
                 {t.confirmPassword} *
               </label>
               <input
@@ -211,13 +211,13 @@ export function CreateGroupView({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repeat password"
-                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
+                className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-transparent text-sm text-[#11182E] dark:text-[#EEF0F7] focus:outline-none focus:border-[#1B2A59]"
               />
             </div>
           </div>
 
-          <div className="flex items-start gap-2.5 text-xs text-[#5A7065] dark:text-[#8CA397] pt-1">
-            <Lock className="w-4 h-4 text-[#0A4D3C] dark:text-[#34D399] mt-0.5 shrink-0" />
+          <div className="flex items-start gap-2.5 text-xs text-[#5C6782] dark:text-[#93A0C2] pt-1">
+            <Lock className="w-4 h-4 text-[#1B2A59] dark:text-[#818CF8] mt-0.5 shrink-0" />
             <span>
               {isBn
                 ? 'তৈরি করার পর আপনি স্বয়ংক্রিয়ভাবে অ্যাডমিন হবেন এবং সদস্য পরিচালনা করতে পারবেন।'
@@ -225,21 +225,21 @@ export function CreateGroupView({
             </span>
           </div>
 
-          {error && <p role="alert" className="text-sm text-[#B42318] dark:text-[#F87171]">{error}</p>}
+          {error && <p role="alert" className="text-sm text-[#C0264B] dark:text-[#FB7185]">{error}</p>}
         </div>
 
-        <div className="px-6 py-4 border-t border-[#E6ECE9] dark:border-[#182922] bg-[#F8FAF9] dark:bg-[#0B1511] flex items-center justify-end gap-3">
+        <div className="px-6 py-4 border-t border-[#EBEEF5] dark:border-[#1C2440] bg-[#F7F8FC] dark:bg-[#0E1326] flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[44px] px-5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] text-sm font-medium text-[#0E1B16] dark:text-[#EDF4F0] cursor-pointer"
+            className="min-h-[44px] px-5 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] text-sm font-medium text-[#11182E] dark:text-[#EEF0F7] cursor-pointer"
           >
             {t.cancel}
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="min-h-[44px] px-6 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
+            className="min-h-[44px] px-6 rounded-xl bg-[#1B2A59] hover:bg-[#142147] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
           >
             {busy ? '...' : t.createGroup}
           </button>

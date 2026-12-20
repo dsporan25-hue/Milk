@@ -44,25 +44,25 @@ function TypeGlyph({ type }: { type: TransactionType }) {
   switch (type) {
     case 'income':
       return (
-        <div className="w-9 h-9 rounded-xl bg-[#EAF3EF] dark:bg-[#142B22] text-[#0A4D3C] dark:text-[#34D399] flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-[#EAEEF8] dark:bg-[#1A2342] text-[#1B2A59] dark:text-[#818CF8] flex items-center justify-center shrink-0">
           <ArrowDownLeft className="w-4 h-4" />
         </div>
       );
     case 'received':
       return (
-        <div className="w-9 h-9 rounded-xl bg-[#EAF3EF] dark:bg-[#142B22] text-[#0E6A52] dark:text-[#34D399] flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-[#EAEEF8] dark:bg-[#1A2342] text-[#1B2A59] dark:text-[#818CF8] flex items-center justify-center shrink-0">
           <Wallet className="w-4 h-4" />
         </div>
       );
     case 'expense':
       return (
-        <div className="w-9 h-9 rounded-xl bg-[#FDECEC] dark:bg-[#2C1414] text-[#B42318] dark:text-[#F87171] flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-[#FFF1F2] dark:bg-[#2C121D] text-[#C0264B] dark:text-[#FB7185] flex items-center justify-center shrink-0">
           <ArrowUpRight className="w-4 h-4" />
         </div>
       );
     case 'outstanding':
       return (
-        <div className="w-9 h-9 rounded-xl bg-[#FDF4E5] dark:bg-[#2A1F0C] text-[#A15E07] dark:text-[#FBBF24] flex items-center justify-center shrink-0">
+        <div className="w-9 h-9 rounded-xl bg-[#FFF8EB] dark:bg-[#2A1D0D] text-[#B45F06] dark:text-[#FBBF24] flex items-center justify-center shrink-0">
           <Clock className="w-4 h-4" />
         </div>
       );
@@ -110,10 +110,10 @@ export function TransactionHistoryView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight text-[#0E1B16] dark:text-[#EDF4F0]">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#11182E] dark:text-[#EEF0F7]">
             {t.navHistory}
           </h1>
-          <p className="mt-1 text-sm text-[#5A7065] dark:text-[#8CA397] tabular-nums">
+          <p className="mt-1 text-sm text-[#5C6782] dark:text-[#93A0C2] tabular-nums">
             {filtered.length} · {t.totalIncome}: {formatMoney(totals.income, currency)} ·{' '}
             {t.totalExpenses}: {formatMoney(totals.expense, currency)}
           </p>
@@ -125,7 +125,7 @@ export function TransactionHistoryView({
             onClick={() =>
               exportTransactionsCsv(filtered, accountMap, currency, `milk-khata-${period}.csv`)
             }
-            className="min-h-[44px] px-4 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] text-sm font-medium text-[#0E1B16] dark:text-[#EDF4F0] hover:bg-[#EDF4F0] dark:hover:bg-[#14261E] inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+            className="min-h-[44px] px-4 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] text-sm font-medium text-[#11182E] dark:text-[#EEF0F7] hover:bg-[#EEF0F7] dark:hover:bg-[#18203B] inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
           >
             <Download className="w-4 h-4" />
             {t.exportCsv}
@@ -133,7 +133,7 @@ export function TransactionHistoryView({
           <button
             type="button"
             onClick={onAddNew}
-            className="min-h-[44px] px-5 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="min-h-[44px] px-5 rounded-xl bg-[#1B2A59] hover:bg-[#142147] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             {t.navAddEntry}
@@ -144,18 +144,18 @@ export function TransactionHistoryView({
       {/* Filters */}
       <div className="space-y-3">
         <div className="relative">
-          <Search className="w-4 h-4 text-[#5A7065] dark:text-[#8CA397] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="w-4 h-4 text-[#5C6782] dark:text-[#93A0C2] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t.searchTransactions}
-            className="w-full min-h-[46px] pl-11 pr-4 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] text-sm text-[#0E1B16] dark:text-[#EDF4F0] placeholder:text-[#7A8F84] focus:outline-none focus:ring-2 focus:ring-[#0A4D3C]/20 focus:border-[#0A4D3C]"
+            className="w-full min-h-[46px] pl-11 pr-4 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] text-sm text-[#11182E] dark:text-[#EEF0F7] placeholder:text-[#7C88A8] focus:outline-none focus:ring-2 focus:ring-[#1B2A59]/20 focus:border-[#1B2A59]"
           />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E6ECE9] dark:bg-[#12211B]">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#EBEEF5] dark:bg-[#18203B]">
             {(
               [
                 ['all', t.all],
@@ -170,8 +170,8 @@ export function TransactionHistoryView({
                 onClick={() => setPeriod(id)}
                 className={`min-h-[36px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                   period === id
-                    ? 'bg-[#0A4D3C] text-white dark:bg-[#1B3D30] dark:text-[#34D399]'
-                    : 'text-[#4F6359] dark:text-[#8CA397] hover:text-[#0E1B16] dark:hover:text-[#EDF4F0]'
+                    ? 'bg-[#1B2A59] text-white dark:bg-[#253159] dark:text-[#818CF8]'
+                    : 'text-[#475372] dark:text-[#93A0C2] hover:text-[#11182E] dark:hover:text-[#EEF0F7]'
                 }`}
               >
                 {label}
@@ -182,7 +182,7 @@ export function TransactionHistoryView({
           <select
             value={typeFilter}
             onChange={(e) => setTypeFilter(e.target.value as 'all' | TransactionType)}
-            className="min-h-[40px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] text-xs font-semibold text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
+            className="min-h-[40px] px-3.5 rounded-xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] text-xs font-semibold text-[#11182E] dark:text-[#EEF0F7] focus:outline-none focus:border-[#1B2A59]"
           >
             <option value="all">{t.all}</option>
             <option value="income">{getTypeLabel('income', lang)}</option>
@@ -194,27 +194,27 @@ export function TransactionHistoryView({
       </div>
 
       {/* Ledger Sheet */}
-      <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] divide-y divide-[#E6ECE9] dark:divide-[#182922] overflow-hidden">
+      <div className="rounded-2xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] divide-y divide-[#EBEEF5] dark:divide-[#1C2440] overflow-hidden">
         {filtered.length === 0 ? (
           <div className="px-6 py-12 text-center">
-            <p className="font-display text-base font-semibold text-[#0E1B16] dark:text-[#EDF4F0]">
+            <p className="font-display text-base font-semibold text-[#11182E] dark:text-[#EEF0F7]">
               {t.noTransactionsTitle}
             </p>
-            <p className="mt-1 text-sm text-[#5A7065] dark:text-[#8CA397]">{t.noTransactionsDesc}</p>
+            <p className="mt-1 text-sm text-[#5C6782] dark:text-[#93A0C2]">{t.noTransactionsDesc}</p>
           </div>
         ) : (
           filtered.map((tx) => (
             <div
               key={tx.transactionId}
-              className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7FAF8] dark:hover:bg-[#12211B] transition-colors"
+              className="px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7F8FC] dark:hover:bg-[#18203B] transition-colors"
             >
               <div className="flex items-center gap-3 min-w-0">
                 <TypeGlyph type={tx.type} />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-[#0E1B16] dark:text-[#EDF4F0] truncate">
+                  <p className="text-sm font-semibold text-[#11182E] dark:text-[#EEF0F7] truncate">
                     {accountMap.get(tx.accountId) || tx.customerName || 'Account'}
                   </p>
-                  <p className="text-xs text-[#5A7065] dark:text-[#8CA397] truncate">
+                  <p className="text-xs text-[#5C6782] dark:text-[#93A0C2] truncate">
                     {getTypeLabel(tx.type, lang)}
                     {' · '}
                     {formatDateLabel(tx.transactionDate, lang)}
@@ -233,7 +233,7 @@ export function TransactionHistoryView({
                   type="button"
                   onClick={() => onEdit(tx)}
                   aria-label={t.edit}
-                  className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#5A7065] hover:bg-[#E6ECE9] dark:hover:bg-[#1B2E26] cursor-pointer"
+                  className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#5C6782] hover:bg-[#EBEEF5] dark:hover:bg-[#222B4A] cursor-pointer"
                 >
                   <Edit2 className="w-4 h-4" />
                 </button>
@@ -241,7 +241,7 @@ export function TransactionHistoryView({
                   type="button"
                   onClick={() => setDeleteTarget(tx)}
                   aria-label={t.delete}
-                  className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#B42318] hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                  className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#C0264B] hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>

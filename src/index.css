@@ -6,18 +6,19 @@
   --font-sans: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
   --font-bengali: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-brand: #0a4d3c;
-  --color-brand-hover: #073a2d;
-  --color-brand-deep: #062b22;
-  --color-brand-rail: #08382b;
-  --color-brand-mint: #10b981;
-  --color-accent-brass: #b7791f;
+  --color-brand: #1b2a59;
+  --color-brand-hover: #142147;
+  --color-brand-deep: #0b1b3c;
+  --color-brand-rail: #122142;
+  --color-brand-accent: #818cf8;
+  --color-accent-saffron: #f09a2e;
+  --color-accent-teal: #0d7a6e;
   --color-surface-light: #ffffff;
-  --color-canvas-light: #f4f6f5;
-  --color-border-light: #dce3df;
-  --color-surface-dark: #0e1a15;
-  --color-canvas-dark: #08100d;
-  --color-border-dark: #1b2d26;
+  --color-canvas-light: #f5f6fa;
+  --color-border-light: #dfe3ee;
+  --color-surface-dark: #12182d;
+  --color-canvas-dark: #0b0f1e;
+  --color-border-dark: #222b4a;
 }
 
 :root {
@@ -84,12 +85,12 @@ textarea {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(11, 94, 66, 0.22);
+  background: rgba(27, 42, 89, 0.22);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(11, 94, 66, 0.45);
+  background: rgba(27, 42, 89, 0.45);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -95,11 +95,11 @@ export function getTypeTextClass(type: TransactionType): string {
   switch (type) {
     case 'income':
     case 'received':
-      return 'text-[#0A4D3C] dark:text-[#34D399]';
+      return 'text-[#0D7A6E] dark:text-[#2DD4BF]';
     case 'expense':
-      return 'text-[#B42318] dark:text-[#F87171]';
+      return 'text-[#C0264B] dark:text-[#FB7185]';
     case 'outstanding':
-      return 'text-[#A15E07] dark:text-[#FBBF24]';
+      return 'text-[#B45F06] dark:text-[#FBBF24]';
   }
 }
 

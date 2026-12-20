@@ -10,7 +10,7 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#062B22] text-white overflow-hidden"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#0B1B3C] text-white overflow-hidden"
       onClick={onDone}
       role="status"
       aria-label="Loading Milk Khata"
@@ -20,18 +20,18 @@ export function SplashScreen({ onDone }: { onDone: () => void }) {
         alt=""
         aria-hidden="true"
         referrerPolicy="no-referrer"
-        className="absolute inset-0 w-full h-full object-cover opacity-50"
+        className="absolute inset-0 w-full h-full object-cover opacity-80"
       />
-      <div className="absolute inset-0 ledger-grid-bg opacity-40" />
-      <div className="relative z-10 flex flex-col items-center text-center px-6">
-        <div className="p-2.5 rounded-[26px] bg-white/10 ring-1 ring-white/20 backdrop-blur-sm">
-          <MilkKhataLogo size={84} className="rounded-[18px]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[#0B1B3C]/55 via-transparent to-[#0B1B3C]/65" />
+      <div className="relative z-10 flex flex-col items-center text-center px-6 -mt-12">
+        <div className="p-2.5 rounded-[28px] bg-[#122142]/85 ring-1 ring-[#F09A2E]/45 backdrop-blur-md">
+          <MilkKhataLogo size={88} className="rounded-[20px]" />
         </div>
         <h1 className="font-display mt-7 text-3xl sm:text-4xl font-bold tracking-tight text-white">
           Milk Khata
         </h1>
-        <div className="w-10 h-0.5 bg-[#D99126] my-3" />
-        <p className="text-sm text-emerald-100/85">Poran Studio · Digital Ledger</p>
+        <div className="w-12 h-0.5 bg-[#F09A2E] my-3.5 rounded-full" />
+        <p className="text-sm text-indigo-100/85 tracking-wide">Poran Studio · Digital Ledger</p>
       </div>
     </div>
   );

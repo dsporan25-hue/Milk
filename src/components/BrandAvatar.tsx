@@ -28,7 +28,7 @@ export function UserAvatar({
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
         style={{ width: size, height: size }}
-        className="rounded-full object-cover shrink-0 border border-[#DCE3DF] dark:border-[#1B2D26]"
+        className="rounded-full object-cover shrink-0 border border-[#DFE3EE] dark:border-[#222B4A]"
       />
     );
   }
@@ -37,7 +37,7 @@ export function UserAvatar({
     <div
       style={{ width: size, height: size }}
       aria-label={name}
-      className="rounded-full shrink-0 flex items-center justify-center bg-[#0A4D3C] text-white font-display font-bold text-sm select-none"
+      className="rounded-full shrink-0 flex items-center justify-center bg-[#1B2A59] text-white font-display font-bold text-sm select-none"
     >
       {initials || 'U'}
     </div>
@@ -50,7 +50,7 @@ export function MilkKhataLogo({ size = 40, className = '' }: { size?: number; cl
     return (
       <div
         style={{ width: size, height: size }}
-        className={`rounded-xl bg-[#08382B] text-white flex items-center justify-center font-display font-bold text-sm shrink-0 ${className}`}
+        className={`rounded-xl bg-[#122142] text-white flex items-center justify-center font-display font-bold text-sm shrink-0 ${className}`}
       >
         MK
       </div>

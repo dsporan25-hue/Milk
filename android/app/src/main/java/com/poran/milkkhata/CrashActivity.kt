@@ -32,20 +32,20 @@ class CrashActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#F6F9F7"))
+            setBackgroundColor(Color.parseColor("#F5F6FA"))
             setPadding(pad, (40 * dp).toInt(), pad, pad)
 
             addView(TextView(this@CrashActivity).apply {
                 text = "Milk Khata"
                 textSize = 24f
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.parseColor("#0B5E42"))
+                setTextColor(Color.parseColor("#1B2A59"))
                 gravity = Gravity.CENTER
             })
             addView(TextView(this@CrashActivity).apply {
                 text = "The app recovered from an unexpected error. Your saved entries remain safe on this device."
                 textSize = 14f
-                setTextColor(Color.parseColor("#354A40"))
+                setTextColor(Color.parseColor("#475372"))
                 gravity = Gravity.CENTER
                 setPadding(0, (12 * dp).toInt(), 0, (16 * dp).toInt())
             })
@@ -58,7 +58,7 @@ class CrashActivity : Activity() {
                     text = trace
                     textSize = 11f
                     typeface = Typeface.MONOSPACE
-                    setTextColor(Color.parseColor("#111D18"))
+                    setTextColor(Color.parseColor("#11182E"))
                     setPadding((14 * dp).toInt(), (14 * dp).toInt(), (14 * dp).toInt(), (14 * dp).toInt())
                     setTextIsSelectable(true)
                 })
@@ -68,8 +68,8 @@ class CrashActivity : Activity() {
                 setPadding(0, (16 * dp).toInt(), 0, 0)
                 addView(Button(this@CrashActivity).apply {
                     text = "Copy Details"
-                    setBackgroundColor(Color.parseColor("#E0E8E3"))
-                    setTextColor(Color.parseColor("#111D18"))
+                    setBackgroundColor(Color.parseColor("#E8ECF6"))
+                    setTextColor(Color.parseColor("#11182E"))
                     layoutParams = LinearLayout.LayoutParams(0, (48 * dp).toInt(), 1f).apply {
                         marginEnd = (8 * dp).toInt()
                     }
@@ -81,7 +81,7 @@ class CrashActivity : Activity() {
                 })
                 addView(Button(this@CrashActivity).apply {
                     text = "Restart App"
-                    setBackgroundColor(Color.parseColor("#0B5E42"))
+                    setBackgroundColor(Color.parseColor("#1B2A59"))
                     setTextColor(Color.WHITE)
                     layoutParams = LinearLayout.LayoutParams(0, (48 * dp).toInt(), 1f).apply {
                         marginStart = (8 * dp).toInt()
