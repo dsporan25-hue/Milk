@@ -13,7 +13,7 @@ The web app loads Firebase config from `firebase-applet-config.json`. Security r
 2. Enable **Google** provider and choose a support email.
 3. Under **Authentication → Settings → Authorized domains**, add:
    - Your deployed web domain
-   - `appassets.androidplatform.net` (for the Android APK host)
+   - Note: the updated Android APK serves bundled assets from `modified-slice-t83b3.firebaseapp.com` (already authorized by default, with `/__/auth/*` routed to Firebase's servers). Only add `appassets.androidplatform.net` if you still use an older APK build.
 4. Do **not** enable Email/Password registration — Milk Khata uses direct Google Gmail Sign-In only.
 
 ## 3. Firestore Rules & Indexes

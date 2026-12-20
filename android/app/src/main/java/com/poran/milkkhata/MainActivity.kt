@@ -39,7 +39,9 @@ import java.util.Locale
  */
 class MainActivity : Activity() {
     companion object {
-        private const val APP_HOST = "appassets.androidplatform.net"
+        // Uses the project's Firebase authDomain (authorized by default in Firebase Authentication)
+        // while keeping /__/auth/* routed to Firebase's live servers for Google Sign-In.
+        private const val APP_HOST = "modified-slice-t83b3.firebaseapp.com"
         private const val START_URL = "https://$APP_HOST/index.html"
     }
 
@@ -272,8 +274,9 @@ class MainActivity : Activity() {
                         request: WebResourceRequest?
                     ): WebResourceResponse? {
                         val uri = request?.url ?: return null
-                        return if (uri.host == APP_HOST) {
-                            openBundledAsset(uri.path ?: "/")
+                        val path = uri.path ?: "/"
+                        return if (uri.host == APP_HOST && !path.startsWith("/__/")) {
+                            openBundledAsset(path)
                         } else {
                             super.shouldInterceptRequest(view, request)
                         }
@@ -348,16 +351,37 @@ class MainActivity : Activity() {
                                 settings.javaScriptEnabled = true
                                 settings.domStorageEnabled = true
                                 settings.javaScriptCanOpenWindowsAutomatically = true
+                                settings.setSupportMultipleWindows(false)
+                                try {
+                                    CookieManager.getInstance().setAcceptCookie(true)
+                                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
+                                } catch (_: Throwable) {
+                                }
                                 webViewClient = object : WebViewClient() {
                                     override fun shouldOverrideUrlLoading(
                                         v: WebView?,
                                         req: WebResourceRequest?
                                     ): Boolean {
-                                        if (req?.url?.host == APP_HOST) {
+                                        val url = req?.url ?: return false
+                                        val host = url.host ?: ""
+                                        val path = url.path ?: "/"
+                                        // Allow Firebase Auth /__/auth/handler and Google OAuth pages to complete normally
+                                        if (host == APP_HOST && path.startsWith("/__/")) {
+                                            return false
+                                        }
+                                        if (host == APP_HOST) {
                                             closePopup()
                                             return true
                                         }
                                         return false
+                                    }
+
+                                    override fun onRenderProcessGone(
+                                        v: WebView?,
+                                        detail: RenderProcessGoneDetail?
+                                    ): Boolean {
+                                        runOnUiThread { closePopup() }
+                                        return true
                                     }
                                 }
                                 webChromeClient = object : WebChromeClient() {

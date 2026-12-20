@@ -146,9 +146,11 @@ export function formatAuthError(error: unknown, lang: LanguageCode): string {
       : 'Network error. Please check your internet connection and try again.';
   }
   if (raw.includes('unauthorized-domain')) {
+    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+    const hostNote = currentHost ? ` (${currentHost})` : '';
     return isBn
-      ? 'এই ডোমেইনটি Firebase Console-এ অনুমোদিত নয়।'
-      : 'This domain is not authorized in Firebase Console → Authentication → Authorized domains.';
+      ? `এই ডোমেইনটি${hostNote} Firebase Console → Authentication → Authorized domains-এ অনুমোদিত নয়।`
+      : `This domain${hostNote} is not authorized in Firebase Console → Authentication → Authorized domains.`;
   }
   if (raw.includes('operation-not-supported-in-this-environment')) {
     return isBn
