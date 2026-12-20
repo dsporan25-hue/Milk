@@ -65,6 +65,23 @@ class MainActivity : Activity() {
         }
     }
 
+    inner class MilkKhataBridge {
+        @JavascriptInterface
+        fun isAndroidApp(): Boolean = true
+
+        @JavascriptInterface
+        fun openExternalUrl(url: String) {
+            if (url.startsWith("https://")) {
+                runOnUiThread {
+                    try {
+                        startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                    } catch (_: Throwable) {
+                    }
+                }
+            }
+        }
+    }
+
     private fun resolveMimeAndEncoding(path: String): Pair<String, String?> {
         val ext = path.substringAfterLast('.', "").lowercase(Locale.ROOT)
         return when (ext) {
@@ -107,13 +124,26 @@ class MainActivity : Activity() {
     }
 
     private fun response(mime: String, enc: String?, code: Int, reason: String, bytes: ByteArray): WebResourceResponse {
-        return WebResourceResponse(mime, enc, code, reason, mapOf("Cache-Control" to "no-cache"), ByteArrayInputStream(bytes))
+        return WebResourceResponse(
+            mime,
+            enc,
+            code,
+            reason,
+            mapOf("Cache-Control" to "no-cache"),
+            ByteArrayInputStream(bytes)
+        )
     }
 
     private fun closePopup() {
-        try { popupWebView?.destroy() } catch (_: Throwable) {}
+        try {
+            popupWebView?.destroy()
+        } catch (_: Throwable) {
+        }
         popupWebView = null
-        try { popupDialog?.dismiss() } catch (_: Throwable) {}
+        try {
+            popupDialog?.dismiss()
+        } catch (_: Throwable) {
+        }
         popupDialog = null
     }
 
@@ -204,7 +234,8 @@ class MainActivity : Activity() {
                     insets.consumeSystemWindowInsets()
                 }
             }
-        } catch (_: Throwable) {}
+        } catch (_: Throwable) {
+        }
 
         try {
             val wv = WebView(this).apply {
@@ -230,32 +261,30 @@ class MainActivity : Activity() {
                 try {
                     CookieManager.getInstance().setAcceptCookie(true)
                     CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                } catch (_: Throwable) {}
+                } catch (_: Throwable) {
+                }
 
-                addJavascriptInterface(object {
-                    @JavascriptInterface
-                    fun isAndroidApp(): Boolean = true
-
-                    @JavascriptInterface
-                    fun openExternalUrl(url: String) {
-                        if (url.startsWith("https://")) {
-                            runOnUiThread {
-                                try {
-                                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
-                                } catch (_: Throwable) {}
-                            }
-                        }
-                    }
-                }, "MilkKhataBridge")
+                addJavascriptInterface(MilkKhataBridge(), "MilkKhataBridge")
 
                 webViewClient = object : WebViewClient() {
-                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
-                        val uri = request.url ?: return null
-                        return if (uri.host == APP_HOST) openBundledAsset(uri.path ?: "/") else super.shouldInterceptRequest(view, request)
+                    override fun shouldInterceptRequest(
+                        view: WebView?,
+                        request: WebResourceRequest?
+                    ): WebResourceResponse? {
+                        val uri = request?.url ?: return null
+                        return if (uri.host == APP_HOST) {
+                            openBundledAsset(uri.path ?: "/")
+                        } else {
+                            super.shouldInterceptRequest(view, request)
+                        }
                     }
 
-                    override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                        val host = request.url?.host ?: ""
+                    override fun shouldOverrideUrlLoading(
+                        view: WebView?,
+                        request: WebResourceRequest?
+                    ): Boolean {
+                        val url = request?.url ?: return false
+                        val host = url.host ?: ""
                         if (host == APP_HOST ||
                             host.endsWith("firebaseapp.com") ||
                             host.endsWith("googleapis.com") ||
@@ -266,14 +295,18 @@ class MainActivity : Activity() {
                             return false
                         }
                         return try {
-                            startActivity(Intent(Intent.ACTION_VIEW, request.url))
+                            startActivity(Intent(Intent.ACTION_VIEW, url))
                             true
                         } catch (_: Throwable) {
                             false
                         }
                     }
 
-                    override fun onReceivedError(view: WebView?, request: WebResourceRequest?, error: WebResourceError?) {
+                    override fun onReceivedError(
+                        view: WebView?,
+                        request: WebResourceRequest?,
+                        error: WebResourceError?
+                    ) {
                         super.onReceivedError(view, request, error)
                         if (request?.isForMainFrame == true && request.url?.host == APP_HOST) {
                             runOnUiThread {
@@ -282,7 +315,10 @@ class MainActivity : Activity() {
                         }
                     }
 
-                    override fun onRenderProcessGone(view: WebView?, detail: RenderProcessGoneDetail?): Boolean {
+                    override fun onRenderProcessGone(
+                        view: WebView?,
+                        detail: RenderProcessGoneDetail?
+                    ): Boolean {
                         runOnUiThread {
                             try {
                                 view?.let {
@@ -291,14 +327,20 @@ class MainActivity : Activity() {
                                 }
                                 webView = null
                                 recreate()
-                            } catch (_: Throwable) {}
+                            } catch (_: Throwable) {
+                            }
                         }
                         return true
                     }
                 }
 
                 webChromeClient = object : WebChromeClient() {
-                    override fun onCreateWindow(view: WebView?, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message?): Boolean {
+                    override fun onCreateWindow(
+                        view: WebView?,
+                        isDialog: Boolean,
+                        isUserGesture: Boolean,
+                        resultMsg: Message?
+                    ): Boolean {
                         val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
                         return try {
                             closePopup()
@@ -307,8 +349,11 @@ class MainActivity : Activity() {
                                 settings.domStorageEnabled = true
                                 settings.javaScriptCanOpenWindowsAutomatically = true
                                 webViewClient = object : WebViewClient() {
-                                    override fun shouldOverrideUrlLoading(v: WebView, req: WebResourceRequest): Boolean {
-                                        if (req.url?.host == APP_HOST) {
+                                    override fun shouldOverrideUrlLoading(
+                                        v: WebView?,
+                                        req: WebResourceRequest?
+                                    ): Boolean {
+                                        if (req?.url?.host == APP_HOST) {
                                             closePopup()
                                             return true
                                         }
@@ -319,7 +364,10 @@ class MainActivity : Activity() {
                                     override fun onCloseWindow(window: WebView?) = closePopup()
                                 }
                             }
-                            val dialog = Dialog(this@MainActivity, android.R.style.Theme_DeviceDefault_Light_NoActionBar).apply {
+                            val dialog = Dialog(
+                                this@MainActivity,
+                                android.R.style.Theme_DeviceDefault_Light_NoActionBar
+                            ).apply {
                                 setContentView(child)
                                 setOnCancelListener { closePopup() }
                             }
@@ -350,7 +398,8 @@ class MainActivity : Activity() {
                 backCallback = Api33BackHelper.register(this) {
                     if (!handleBack()) finish()
                 }
-            } catch (_: Throwable) {}
+            } catch (_: Throwable) {
+            }
         }
     }
 
@@ -364,20 +413,32 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        try { webView?.onResume() } catch (_: Throwable) {}
+        try {
+            webView?.onResume()
+        } catch (_: Throwable) {
+        }
     }
 
     override fun onPause() {
-        try { webView?.onPause() } catch (_: Throwable) {}
+        try {
+            webView?.onPause()
+        } catch (_: Throwable) {
+        }
         super.onPause()
     }
 
     override fun onDestroy() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            try { Api33BackHelper.unregister(this, backCallback) } catch (_: Throwable) {}
+            try {
+                Api33BackHelper.unregister(this, backCallback)
+            } catch (_: Throwable) {
+            }
         }
         closePopup()
-        try { webView?.destroy() } catch (_: Throwable) {}
+        try {
+            webView?.destroy()
+        } catch (_: Throwable) {
+        }
         webView = null
         super.onDestroy()
     }

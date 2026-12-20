@@ -68,7 +68,17 @@ jobs:
           set -o pipefail
           chmod +x android/gradlew
           cd android
-          gradle --no-daemon --stacktrace testDebugUnitTest assembleDebug 2>&1 | tee ../build-logs/gradle-debug.log
+          gradle --no-daemon --stacktrace clean testDebugUnitTest assembleDebug 2>&1 | tee ../build-logs/gradle-debug.log
+
+      - name: Report Gradle error summary on failure
+        if: failure()
+        run: |
+          if [ -f build-logs/gradle-debug.log ]; then
+            echo "## Gradle Build Failure Summary" >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            grep -E "FAILURE:|What went wrong:|^\* Exception|^> |error:" build-logs/gradle-debug.log | head -n 40 >> "$GITHUB_STEP_SUMMARY" || tail -n 40 build-logs/gradle-debug.log >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
 
       - name: Verify Debug APK structure
         run: |

@@ -1,5 +1,5 @@
 #!/bin/sh
-# PORAN STORY AI Gradle launcher
+# Milk Khata (Poran Studio) Gradle launcher
 # Uses gradle-wrapper.jar if present, or falls back to system Gradle (used by CI setup-gradle)
 
 APP_HOME=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
