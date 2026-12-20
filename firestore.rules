@@ -1,0 +1,469 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Primitive Helpers ----
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidAmount(val) {
+      return val is number && val > 0 && val <= 100000000;
+    }
+
+    function isValidTxType(val) {
+      return val == 'income' || val == 'expense' || val == 'received' || val == 'outstanding';
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function groupPath(groupId) {
+      return /databases/$(database)/documents/groups/$(groupId);
+    }
+
+    function memberPath(groupId, uid) {
+      return /databases/$(database)/documents/group_members/$(groupId + '_' + uid);
+    }
+
+    function isGroupAdmin(groupId) {
+      return isVerified() &&
+        exists(groupPath(groupId)) &&
+        get(groupPath(groupId)).data.adminUid == request.auth.uid;
+    }
+
+    function isActiveGroupMember(groupId) {
+      return isVerified() &&
+        exists(memberPath(groupId, request.auth.uid)) &&
+        get(memberPath(groupId, request.auth.uid)).data.status == 'active';
+    }
+
+    function ownsPersonalAccount(accountId) {
+      return exists(/databases/$(database)/documents/personal_accounts/$(accountId)) &&
+        get(/databases/$(database)/documents/personal_accounts/$(accountId)).data.ownerUid == request.auth.uid;
+    }
+
+    function ownsGroupAccount(accountId, groupId) {
+      return exists(/databases/$(database)/documents/group_accounts/$(accountId)) &&
+        get(/databases/$(database)/documents/group_accounts/$(accountId)).data.ownerUid == request.auth.uid &&
+        get(/databases/$(database)/documents/group_accounts/$(accountId)).data.groupId == groupId;
+    }
+
+    // ---- Validation Blueprints ----
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'name', 'email', 'language', 'theme', 'currency', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'name', 'email', 'photoUrl', 'language', 'theme', 'currency', 'createdAt', 'updatedAt'
+        ]) &&
+        data.uid == userId &&
+        isBoundedString(data.name, 1, 120) &&
+        isBoundedString(data.email, 3, 180) &&
+        (!('photoUrl' in data) || isBoundedString(data.photoUrl, 0, 500)) &&
+        (data.language == 'en' || data.language == 'bn') &&
+        (data.theme == 'light' || data.theme == 'dark') &&
+        (data.currency == 'BDT' || data.currency == 'INR' || data.currency == 'USD') &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPersonalAccount(data, accountId) {
+      return data.keys().hasAll([
+          'accountId', 'ownerUid', 'customerName', 'phone', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'accountId', 'ownerUid', 'customerName', 'phone', 'address', 'note', 'defaultRate', 'createdAt', 'updatedAt'
+        ]) &&
+        data.accountId == accountId &&
+        data.ownerUid == request.auth.uid &&
+        isBoundedString(data.customerName, 1, 140) &&
+        isBoundedString(data.phone, 0, 32) &&
+        (!('address' in data) || isBoundedString(data.address, 0, 240)) &&
+        (!('note' in data) || isBoundedString(data.note, 0, 500)) &&
+        (!('defaultRate' in data) || (data.defaultRate is number && data.defaultRate >= 0 && data.defaultRate <= 100000)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPersonalTransaction(data, txId) {
+      return data.keys().hasAll([
+          'transactionId', 'ownerUid', 'accountId', 'type', 'amount', 'description',
+          'transactionDate', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'transactionId', 'ownerUid', 'accountId', 'type', 'amount', 'quantityLiters',
+          'ratePerLiter', 'description', 'transactionDate', 'createdAt', 'updatedAt'
+        ]) &&
+        data.transactionId == txId &&
+        data.ownerUid == request.auth.uid &&
+        isValidId(data.accountId) &&
+        isValidTxType(data.type) &&
+        isValidAmount(data.amount) &&
+        (!('quantityLiters' in data) || (data.quantityLiters is number && data.quantityLiters >= 0 && data.quantityLiters <= 100000)) &&
+        (!('ratePerLiter' in data) || (data.ratePerLiter is number && data.ratePerLiter >= 0 && data.ratePerLiter <= 100000)) &&
+        isBoundedString(data.description, 0, 500) &&
+        isValidDateString(data.transactionDate) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGroup(data, groupId) {
+      return data.keys().hasAll([
+          'groupId', 'groupName', 'description', 'adminUid', 'adminName', 'memberCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'groupId', 'groupName', 'description', 'adminUid', 'adminName', 'memberCount', 'createdAt', 'updatedAt'
+        ]) &&
+        data.groupId == groupId &&
+        isBoundedString(data.groupName, 2, 120) &&
+        isBoundedString(data.description, 0, 500) &&
+        isValidId(data.adminUid) &&
+        isBoundedString(data.adminName, 1, 120) &&
+        data.memberCount is number && data.memberCount >= 1 && data.memberCount <= 5000 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGroupInvite(data, groupId) {
+      return data.keys().hasAll([
+          'groupId', 'secureCredentialHash', 'hashAlgorithm', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'groupId', 'secureCredentialHash', 'hashAlgorithm', 'createdAt', 'updatedAt'
+        ]) &&
+        data.groupId == groupId &&
+        isBoundedString(data.secureCredentialHash, 32, 512) &&
+        data.hashAlgorithm == 'scrypt-v1' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGroupMember(data, membershipId) {
+      return data.keys().hasAll([
+          'membershipId', 'groupId', 'uid', 'displayName', 'role', 'status', 'joinedAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'membershipId', 'groupId', 'uid', 'displayName', 'email', 'photoUrl', 'role', 'status', 'joinedAt', 'updatedAt'
+        ]) &&
+        data.membershipId == membershipId &&
+        membershipId == (data.groupId + '_' + data.uid) &&
+        isValidId(data.groupId) &&
+        isValidId(data.uid) &&
+        isBoundedString(data.displayName, 1, 120) &&
+        (!('email' in data) || isBoundedString(data.email, 0, 180)) &&
+        (!('photoUrl' in data) || isBoundedString(data.photoUrl, 0, 500)) &&
+        (data.role == 'admin' || data.role == 'member') &&
+        (data.status == 'active' || data.status == 'removed') &&
+        data.joinedAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGroupAccount(data, accountId) {
+      return data.keys().hasAll([
+          'accountId', 'groupId', 'ownerUid', 'customerName', 'phone', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'accountId', 'groupId', 'ownerUid', 'customerName', 'phone', 'createdAt', 'updatedAt'
+        ]) &&
+        data.accountId == accountId &&
+        isValidId(data.groupId) &&
+        data.ownerUid == request.auth.uid &&
+        isBoundedString(data.customerName, 1, 140) &&
+        isBoundedString(data.phone, 0, 32) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGroupTransaction(data, txId) {
+      return data.keys().hasAll([
+          'transactionId', 'groupId', 'ownerUid', 'ownerName', 'accountId', 'type', 'amount',
+          'description', 'transactionDate', 'sharedWithGroup', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'transactionId', 'groupId', 'ownerUid', 'ownerName', 'accountId', 'type', 'amount',
+          'quantityLiters', 'ratePerLiter', 'description', 'transactionDate', 'sharedWithGroup',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.transactionId == txId &&
+        isValidId(data.groupId) &&
+        data.ownerUid == request.auth.uid &&
+        isBoundedString(data.ownerName, 1, 120) &&
+        isValidId(data.accountId) &&
+        isValidTxType(data.type) &&
+        isValidAmount(data.amount) &&
+        (!('quantityLiters' in data) || (data.quantityLiters is number && data.quantityLiters >= 0 && data.quantityLiters <= 100000)) &&
+        (!('ratePerLiter' in data) || (data.ratePerLiter is number && data.ratePerLiter >= 0 && data.ratePerLiter <= 100000)) &&
+        isBoundedString(data.description, 0, 500) &&
+        isValidDateString(data.transactionDate) &&
+        data.sharedWithGroup is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidGroupActivity(data, activityId) {
+      return data.keys().hasAll([
+          'activityId', 'groupId', 'actorUid', 'actorName', 'action', 'summary', 'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'activityId', 'groupId', 'actorUid', 'actorName', 'action', 'summary', 'createdAt'
+        ]) &&
+        data.activityId == activityId &&
+        isValidId(data.groupId) &&
+        data.actorUid == request.auth.uid &&
+        isBoundedString(data.actorName, 1, 120) &&
+        isBoundedString(data.action, 2, 64) &&
+        isBoundedString(data.summary, 1, 300) &&
+        data.createdAt is timestamp;
+    }
+
+    // ---- User Profiles (Strictly Private PII) ----
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'photoUrl', 'language', 'theme', 'currency', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // ---- Personal Accounts (Owner-Only) ----
+    match /personal_accounts/{accountId} {
+      allow get: if isValidId(accountId) && isVerified() && existing().ownerUid == request.auth.uid;
+      allow list: if isVerified() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(accountId) &&
+        isVerified() &&
+        isValidPersonalAccount(incoming(), accountId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(accountId) &&
+        isVerified() &&
+        isValidPersonalAccount(incoming(), accountId) &&
+        existing().ownerUid == request.auth.uid &&
+        incoming().accountId == existing().accountId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'customerName', 'phone', 'address', 'note', 'defaultRate', 'updatedAt'
+        ]);
+      allow delete: if isValidId(accountId) && isVerified() && existing().ownerUid == request.auth.uid;
+    }
+
+    // ---- Personal Transactions (Owner-Only) ----
+    match /personal_transactions/{transactionId} {
+      allow get: if isValidId(transactionId) && isVerified() && existing().ownerUid == request.auth.uid;
+      allow list: if isVerified() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(transactionId) &&
+        isVerified() &&
+        isValidPersonalTransaction(incoming(), transactionId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        ownsPersonalAccount(incoming().accountId);
+      allow update: if isValidId(transactionId) &&
+        isVerified() &&
+        isValidPersonalTransaction(incoming(), transactionId) &&
+        existing().ownerUid == request.auth.uid &&
+        incoming().transactionId == existing().transactionId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().accountId == existing().accountId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'type', 'amount', 'quantityLiters', 'ratePerLiter', 'description', 'transactionDate', 'updatedAt'
+        ]);
+      allow delete: if isValidId(transactionId) && isVerified() && existing().ownerUid == request.auth.uid;
+    }
+
+    // ---- Groups ----
+    match /groups/{groupId} {
+      allow get: if isValidId(groupId) && (isGroupAdmin(groupId) || isActiveGroupMember(groupId));
+      allow list: if isVerified() && resource.data.adminUid == request.auth.uid;
+      allow create: if isValidId(groupId) &&
+        isVerified() &&
+        isValidGroup(incoming(), groupId) &&
+        incoming().adminUid == request.auth.uid &&
+        incoming().memberCount == 1 &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(groupId) &&
+        isGroupAdmin(groupId) &&
+        isValidGroup(incoming(), groupId) &&
+        incoming().groupId == existing().groupId &&
+        incoming().adminUid == existing().adminUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'groupName', 'description', 'adminName', 'memberCount', 'updatedAt'
+        ]);
+      allow delete: if isValidId(groupId) && isGroupAdmin(groupId);
+    }
+
+    // ---- Group Invites (Admin / Server-Only Password Hash Vault) ----
+    match /group_invites/{groupId} {
+      allow get: if isValidId(groupId) && isGroupAdmin(groupId);
+      allow list: if false;
+      allow create: if isValidId(groupId) &&
+        isGroupAdmin(groupId) &&
+        isValidGroupInvite(incoming(), groupId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(groupId) &&
+        isGroupAdmin(groupId) &&
+        isValidGroupInvite(incoming(), groupId) &&
+        incoming().groupId == existing().groupId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'secureCredentialHash', 'hashAlgorithm', 'updatedAt'
+        ]);
+      allow delete: if isValidId(groupId) && isGroupAdmin(groupId);
+    }
+
+    // ---- Group Members (Deterministic {groupId}_{uid}) ----
+    match /group_members/{membershipId} {
+      allow get: if isValidId(membershipId) && isVerified() &&
+        (existing().uid == request.auth.uid || isGroupAdmin(existing().groupId));
+      allow list: if isVerified() &&
+        (resource.data.uid == request.auth.uid || isGroupAdmin(resource.data.groupId));
+      allow create: if isValidId(membershipId) &&
+        isVerified() &&
+        isValidGroupMember(incoming(), membershipId) &&
+        incoming().joinedAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (incoming().uid == request.auth.uid && incoming().role == 'admin' && isGroupAdmin(incoming().groupId)) ||
+          (isGroupAdmin(incoming().groupId) && incoming().role == 'member' && incoming().status == 'active')
+        );
+      allow update: if isValidId(membershipId) &&
+        isVerified() &&
+        isValidGroupMember(incoming(), membershipId) &&
+        isGroupAdmin(existing().groupId) &&
+        incoming().membershipId == existing().membershipId &&
+        incoming().groupId == existing().groupId &&
+        incoming().uid == existing().uid &&
+        incoming().role == existing().role &&
+        incoming().joinedAt == existing().joinedAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(membershipId) && isVerified() && (
+        (existing().uid == request.auth.uid && existing().role != 'admin') ||
+        (isGroupAdmin(existing().groupId) && existing().role != 'admin')
+      );
+    }
+
+    // ---- Group Accounts (Member-Private within Group) ----
+    match /group_accounts/{accountId} {
+      allow get: if isValidId(accountId) && isVerified() && existing().ownerUid == request.auth.uid;
+      allow list: if isVerified() && resource.data.ownerUid == request.auth.uid;
+      allow create: if isValidId(accountId) &&
+        isVerified() &&
+        isValidGroupAccount(incoming(), accountId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isActiveGroupMember(incoming().groupId);
+      allow update: if isValidId(accountId) &&
+        isVerified() &&
+        isValidGroupAccount(incoming(), accountId) &&
+        existing().ownerUid == request.auth.uid &&
+        incoming().accountId == existing().accountId &&
+        incoming().groupId == existing().groupId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['customerName', 'phone', 'updatedAt']);
+      allow delete: if isValidId(accountId) && isVerified() && existing().ownerUid == request.auth.uid;
+    }
+
+    // ---- Group Transactions (Private by Default; Shared Only When Explicitly Marked) ----
+    match /group_transactions/{transactionId} {
+      allow get: if isValidId(transactionId) && isVerified() && (
+        existing().ownerUid == request.auth.uid ||
+        (existing().sharedWithGroup == true && isActiveGroupMember(existing().groupId))
+      );
+      allow list: if isVerified() && (
+        resource.data.ownerUid == request.auth.uid ||
+        (resource.data.sharedWithGroup == true && isActiveGroupMember(resource.data.groupId))
+      );
+      allow create: if isValidId(transactionId) &&
+        isVerified() &&
+        isValidGroupTransaction(incoming(), transactionId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        isActiveGroupMember(incoming().groupId) &&
+        ownsGroupAccount(incoming().accountId, incoming().groupId);
+      allow update: if isValidId(transactionId) &&
+        isVerified() &&
+        isValidGroupTransaction(incoming(), transactionId) &&
+        existing().ownerUid == request.auth.uid &&
+        incoming().transactionId == existing().transactionId &&
+        incoming().groupId == existing().groupId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().accountId == existing().accountId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'type', 'amount', 'quantityLiters', 'ratePerLiter', 'description',
+          'transactionDate', 'sharedWithGroup', 'updatedAt'
+        ]);
+      allow delete: if isValidId(transactionId) && isVerified() && existing().ownerUid == request.auth.uid;
+    }
+
+    // ---- Group Activity (Append-Only Audit Events) ----
+    match /group_activity/{activityId} {
+      allow get: if isValidId(activityId) && isVerified() &&
+        (isGroupAdmin(existing().groupId) || isActiveGroupMember(existing().groupId));
+      allow list: if isVerified() &&
+        (isGroupAdmin(resource.data.groupId) || isActiveGroupMember(resource.data.groupId));
+      allow create: if isValidId(activityId) &&
+        isVerified() &&
+        isValidGroupActivity(incoming(), activityId) &&
+        incoming().createdAt == request.time &&
+        (isGroupAdmin(incoming().groupId) || isActiveGroupMember(incoming().groupId));
+      allow update, delete: if false;
+    }
+  }
+}

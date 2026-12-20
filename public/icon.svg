@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Milk Khata logo">
+  <rect width="512" height="512" rx="112" fill="#064E37"/>
+  <path d="M120 156L242 184V368L120 340V156Z" fill="#FFFFFF"/>
+  <path d="M392 156L270 184V368L392 340V156Z" fill="#FFFFFF"/>
+  <path d="M100 176H112V354L244 384H268L400 354V176H412V364L268 396H244L100 364V176Z" fill="#FFFFFF" opacity="0.92"/>
+  <rect x="148" y="210" width="66" height="12" rx="6" fill="#6EE7B7"/>
+  <rect x="148" y="238" width="52" height="12" rx="6" fill="#6EE7B7"/>
+  <rect x="148" y="294" width="60" height="12" rx="6" fill="#6EE7B7"/>
+  <rect x="298" y="210" width="66" height="12" rx="6" fill="#6EE7B7"/>
+  <rect x="312" y="238" width="52" height="12" rx="6" fill="#6EE7B7"/>
+  <rect x="304" y="294" width="60" height="12" rx="6" fill="#6EE7B7"/>
+  <path d="M256 144C256 144 316 226 316 276C316 310.24 289.14 338 256 338C222.86 338 196 310.24 196 276C196 226 256 144 256 144Z" fill="#064E37"/>
+  <path d="M256 164C256 164 302 232 302 276C302 302.51 281.41 324 256 324C230.59 324 210 302.51 210 276C210 232 256 164 256 164Z" fill="#FFFFFF"/>
+  <path d="M236 278C236 292 246 303 260 303" stroke="#064E37" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M226 164H250V232L238 220L226 232V164Z" fill="#064E37"/>
+</svg>

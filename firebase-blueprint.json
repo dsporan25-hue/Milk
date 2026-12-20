@@ -1,0 +1,194 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile created after Google Sign-In. Strictly private to owner.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "language": { "type": "string", "enum": ["en", "bn"] },
+        "theme": { "type": "string", "enum": ["light", "dark"] },
+        "currency": { "type": "string", "enum": ["BDT", "INR", "USD"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "language", "theme", "currency", "createdAt", "updatedAt"]
+    },
+    "PersonalAccount": {
+      "title": "PersonalAccount",
+      "description": "Private customer or milk buyer/supplier account owned by one user.",
+      "type": "object",
+      "properties": {
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "address": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "note": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "defaultRate": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["accountId", "ownerUid", "customerName", "phone", "createdAt", "updatedAt"]
+    },
+    "PersonalTransaction": {
+      "title": "PersonalTransaction",
+      "description": "Private accounting transaction belonging to one user and personal account.",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["income", "expense", "received", "outstanding"] },
+        "amount": { "type": "number" },
+        "quantityLiters": { "type": "number" },
+        "ratePerLiter": { "type": "number" },
+        "description": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "transactionDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["transactionId", "ownerUid", "accountId", "type", "amount", "description", "transactionDate", "createdAt", "updatedAt"]
+    },
+    "Group": {
+      "title": "Group",
+      "description": "Accounting group created by an administrator. Password hashes are NEVER stored here.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "adminName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "memberCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "groupName", "description", "adminUid", "adminName", "memberCount", "createdAt", "updatedAt"]
+    },
+    "GroupInvite": {
+      "title": "GroupInvite",
+      "description": "Server-side / admin-only salted scrypt password hash for group joining. Never readable by ordinary members.",
+      "type": "object",
+      "properties": {
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "secureCredentialHash": { "type": "string", "minLength": 32, "maxLength": 512 },
+        "hashAlgorithm": { "type": "string", "enum": ["scrypt-v1"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["groupId", "secureCredentialHash", "hashAlgorithm", "createdAt", "updatedAt"]
+    },
+    "GroupMember": {
+      "title": "GroupMember",
+      "description": "Deterministic membership record keyed as {groupId}_{uid} preventing duplicate membership.",
+      "type": "object",
+      "properties": {
+        "membershipId": { "type": "string", "minLength": 3, "maxLength": 200, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "photoUrl": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "status": { "type": "string", "enum": ["active", "removed"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["membershipId", "groupId", "uid", "displayName", "role", "status", "joinedAt", "updatedAt"]
+    },
+    "GroupAccount": {
+      "title": "GroupAccount",
+      "description": "Individual member-owned customer account inside a group. Private to ownerUid.",
+      "type": "object",
+      "properties": {
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["accountId", "groupId", "ownerUid", "customerName", "phone", "createdAt", "updatedAt"]
+    },
+    "GroupTransaction": {
+      "title": "GroupTransaction",
+      "description": "Member transaction within a group. Private by default; visible to group reports only when sharedWithGroup is true.",
+      "type": "object",
+      "properties": {
+        "transactionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "accountId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["income", "expense", "received", "outstanding"] },
+        "amount": { "type": "number" },
+        "quantityLiters": { "type": "number" },
+        "ratePerLiter": { "type": "number" },
+        "description": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "transactionDate": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "sharedWithGroup": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["transactionId", "groupId", "ownerUid", "ownerName", "accountId", "type", "amount", "description", "transactionDate", "sharedWithGroup", "createdAt", "updatedAt"]
+    },
+    "GroupActivity": {
+      "title": "GroupActivity",
+      "description": "Append-only group activity log visible to group admin and active members.",
+      "type": "object",
+      "properties": {
+        "activityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "groupId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["activityId", "groupId", "actorUid", "actorName", "action", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated user profile."
+    },
+    "/personal_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/PersonalAccount" },
+      "description": "Private customer accounts owned by ownerUid."
+    },
+    "/personal_transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/PersonalTransaction" },
+      "description": "Private transactions owned by ownerUid."
+    },
+    "/groups/{groupId}": {
+      "schema": { "$ref": "#/entities/Group" },
+      "description": "Group metadata readable by active members and admin."
+    },
+    "/group_invites/{groupId}": {
+      "schema": { "$ref": "#/entities/GroupInvite" },
+      "description": "Admin-only / server-side salted password hash vault."
+    },
+    "/group_members/{membershipId}": {
+      "schema": { "$ref": "#/entities/GroupMember" },
+      "description": "Group membership documents keyed by {groupId}_{uid}."
+    },
+    "/group_accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/GroupAccount" },
+      "description": "Member-private customer accounts inside a group."
+    },
+    "/group_transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/GroupTransaction" },
+      "description": "Member transactions inside a group (explicitly shared only for group reports)."
+    },
+    "/group_activity/{activityId}": {
+      "schema": { "$ref": "#/entities/GroupActivity" },
+      "description": "Append-only audit events for a group."
+    }
+  }
+}

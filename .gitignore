@@ -1,0 +1,27 @@
+node_modules/
+build/
+dist/
+dev-dist/
+coverage/
+build-logs/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Android & Gradle build outputs / secrets
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.jks
+*.keystore
+*.p12
+*.aab
+*.apk
+release-keystore.jks
+data/
+functions/node_modules/
+functions/lib/
+android/app/google-services.json
+
