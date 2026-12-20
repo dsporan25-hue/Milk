@@ -68,17 +68,26 @@ jobs:
           set -o pipefail
           chmod +x android/gradlew
           cd android
-          gradle --no-daemon --stacktrace clean testDebugUnitTest assembleDebug 2>&1 | tee ../build-logs/gradle-debug.log
+          java -version 2>&1 | tee ../build-logs/gradle-debug.log
+          gradle --version 2>&1 | tee -a ../build-logs/gradle-debug.log
+          gradle --no-daemon --stacktrace clean testDebugUnitTest assembleDebug 2>&1 | tee -a ../build-logs/gradle-debug.log
 
       - name: Report Gradle error summary on failure
         if: failure()
         run: |
-          if [ -f build-logs/gradle-debug.log ]; then
-            echo "## Gradle Build Failure Summary" >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-            grep -E "FAILURE:|What went wrong:|^\* Exception|^> |error:" build-logs/gradle-debug.log | head -n 40 >> "$GITHUB_STEP_SUMMARY" || tail -n 40 build-logs/gradle-debug.log >> "$GITHUB_STEP_SUMMARY"
-            echo '```' >> "$GITHUB_STEP_SUMMARY"
-          fi
+          for LOG_FILE in build-logs/gradle-debug.log build-logs/gradle-release.log; do
+            if [ -f "$LOG_FILE" ]; then
+              echo "## Gradle Build Failure Summary ($LOG_FILE)" >> "$GITHUB_STEP_SUMMARY"
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+              MATCHES=$(grep -E -A 6 "FAILURE:|What went wrong:|^\* Exception|^> |^e: |error:|FAILED" "$LOG_FILE" | head -n 80 || true)
+              if [ -n "$MATCHES" ]; then
+                printf '%s\n' "$MATCHES" >> "$GITHUB_STEP_SUMMARY"
+              else
+                tail -n 60 "$LOG_FILE" >> "$GITHUB_STEP_SUMMARY"
+              fi
+              echo '```' >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
 
       - name: Verify Debug APK structure
         run: |

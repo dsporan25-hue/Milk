@@ -42,7 +42,6 @@ export function PersonalAccountsView({
 
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
-  const [address, setAddress] = useState('');
   const [note, setNote] = useState('');
   const [defaultRate, setDefaultRate] = useState('');
 
@@ -62,8 +61,7 @@ export function PersonalAccountsView({
     return accounts.filter(
       (a) =>
         a.customerName.toLowerCase().includes(q) ||
-        a.phone.toLowerCase().includes(q) ||
-        a.address.toLowerCase().includes(q)
+        a.phone.toLowerCase().includes(q)
     );
   }, [accounts, search]);
 
@@ -71,7 +69,6 @@ export function PersonalAccountsView({
     setEditing(null);
     setCustomerName('');
     setPhone('');
-    setAddress('');
     setNote('');
     setDefaultRate('');
     setFormError(null);
@@ -82,7 +79,6 @@ export function PersonalAccountsView({
     setEditing(acc);
     setCustomerName(acc.customerName);
     setPhone(acc.phone);
-    setAddress(acc.address);
     setNote(acc.note);
     setDefaultRate(acc.defaultRate ? String(acc.defaultRate) : '');
     setFormError(null);
@@ -107,7 +103,7 @@ export function PersonalAccountsView({
         accountId: editing?.accountId,
         customerName: customerName.trim(),
         phone: phone.trim(),
-        address: address.trim(),
+        address: editing?.address || '',
         note: note.trim(),
         defaultRate: parsedRate,
       });
@@ -299,17 +295,6 @@ export function PersonalAccountsView({
                     className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm font-mono text-[#111D18] dark:text-[#ECF3EF] focus:outline-none focus:border-[#0B5E42]"
                   />
                 </div>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">
-                  {t.address}
-                </label>
-                <input
-                  type="text"
-                  value={address}
-                  onChange={(e) => setAddress(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm text-[#111D18] dark:text-[#ECF3EF] focus:outline-none focus:border-[#0B5E42]"
-                />
               </div>
               <div>
                 <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">

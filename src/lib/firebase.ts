@@ -296,13 +296,13 @@ export async function updateCloudProfilePrefs(
 }
 
 // ---- Personal Accounts Cloud CRUD ----
-export async function upsertPersonalAccountCloud(account: PersonalAccount): Promise<void> {
+export async function upsertPersonalAccountCloud(account: PersonalAccount, isNew?: boolean): Promise<void> {
   if (!db) throw new Error('Offline');
+  const currentUid = auth?.currentUser?.uid || account.ownerUid;
   const id = validId(account.accountId);
   const path = `personal_accounts/${id}`;
   try {
     const ref = doc(db, 'personal_accounts', id);
-    const existing = await getDoc(ref);
     const payload: Record<string, unknown> = {
       customerName: safeStr(account.customerName, 140) || 'Customer',
       phone: safeStr(account.phone, 32),
@@ -313,18 +313,28 @@ export async function upsertPersonalAccountCloud(account: PersonalAccount): Prom
     if (typeof account.defaultRate === 'number' && Number.isFinite(account.defaultRate) && account.defaultRate >= 0) {
       payload.defaultRate = Math.min(account.defaultRate, 100000);
     }
+    if (isNew === true) {
+      await setDoc(ref, {
+        accountId: id,
+        ownerUid: currentUid,
+        ...payload,
+        createdAt: serverTimestamp(),
+      });
+      return;
+    }
+    const existing = await getDoc(ref);
     if (existing.exists()) {
       await updateDoc(ref, payload);
     } else {
       await setDoc(ref, {
         accountId: id,
-        ownerUid: account.ownerUid,
+        ownerUid: currentUid,
         ...payload,
         createdAt: serverTimestamp(),
       });
     }
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+    handleFirestoreError(error, isNew === true ? OperationType.CREATE : OperationType.WRITE, path);
   }
 }
 
@@ -366,8 +376,9 @@ export async function fetchPersonalAccountsCloud(ownerUid: string): Promise<Pers
 }
 
 // ---- Personal Transactions Cloud CRUD ----
-export async function upsertPersonalTransactionCloud(tx: AccountingTransaction): Promise<void> {
+export async function upsertPersonalTransactionCloud(tx: AccountingTransaction, isNew?: boolean): Promise<void> {
   if (!db) throw new Error('Offline');
+  const currentUid = auth?.currentUser?.uid || tx.ownerUid;
   const id = validId(tx.transactionId);
   const path = `personal_transactions/${id}`;
   const amount = Number(tx.amount);
@@ -376,7 +387,6 @@ export async function upsertPersonalTransactionCloud(tx: AccountingTransaction):
   }
   try {
     const ref = doc(db, 'personal_transactions', id);
-    const existing = await getDoc(ref);
     const payload: Record<string, unknown> = {
       type: tx.type,
       amount: Math.round(amount * 100) / 100,
@@ -384,25 +394,46 @@ export async function upsertPersonalTransactionCloud(tx: AccountingTransaction):
       transactionDate: validDate(tx.transactionDate),
       updatedAt: serverTimestamp(),
     };
-    if (typeof tx.quantityLiters === 'number' && tx.quantityLiters >= 0 && tx.quantityLiters <= 100000) {
+    if (
+      typeof tx.quantityLiters === 'number' &&
+      Number.isFinite(tx.quantityLiters) &&
+      tx.quantityLiters >= 0 &&
+      tx.quantityLiters <= 100000
+    ) {
       payload.quantityLiters = tx.quantityLiters;
     }
-    if (typeof tx.ratePerLiter === 'number' && tx.ratePerLiter >= 0 && tx.ratePerLiter <= 100000) {
+    if (
+      typeof tx.ratePerLiter === 'number' &&
+      Number.isFinite(tx.ratePerLiter) &&
+      tx.ratePerLiter >= 0 &&
+      tx.ratePerLiter <= 100000
+    ) {
       payload.ratePerLiter = tx.ratePerLiter;
     }
+    if (isNew === true) {
+      await setDoc(ref, {
+        transactionId: id,
+        ownerUid: currentUid,
+        accountId: validId(tx.accountId),
+        ...payload,
+        createdAt: serverTimestamp(),
+      });
+      return;
+    }
+    const existing = await getDoc(ref);
     if (existing.exists()) {
       await updateDoc(ref, payload);
     } else {
       await setDoc(ref, {
         transactionId: id,
-        ownerUid: tx.ownerUid,
+        ownerUid: currentUid,
         accountId: validId(tx.accountId),
         ...payload,
         createdAt: serverTimestamp(),
       });
     }
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, path);
+    handleFirestoreError(error, isNew === true ? OperationType.CREATE : OperationType.WRITE, path);
   }
 }
 

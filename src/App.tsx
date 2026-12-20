@@ -97,11 +97,14 @@ export default function App() {
   const [fbUser, setFbUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [lang, setLang] = useState<LanguageCode>('en');
+  const langRef = React.useRef<LanguageCode>('en');
+  langRef.current = lang;
   const [theme, setTheme] = useState<ThemeMode>('light');
   const [currency, setCurrency] = useState<CurrencyCode>('BDT');
   const [isOnline, setIsOnline] = useState(
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
+  const [firebaseConnected, setFirebaseConnected] = useState(FIREBASE_CONFIGURED);
   const [signInBusy, setSignInBusy] = useState(false);
   const [signInError, setSignInError] = useState<string | null>(null);
   const [screen, setScreen] = useState<ScreenId>('dashboard');
@@ -157,7 +160,9 @@ export default function App() {
       setTheme(p.theme);
       setCurrency(p.currency);
     });
-    testConnection().catch(() => {});
+    testConnection()
+      .then((ok) => setFirebaseConnected(FIREBASE_CONFIGURED && ok))
+      .catch(() => setFirebaseConnected(FIREBASE_CONFIGURED));
 
     const onOnline = () => setIsOnline(true);
     const onOffline = () => setIsOnline(false);
@@ -251,6 +256,18 @@ export default function App() {
   // Subscribe to Firebase auth state (persists login across restarts)
   useEffect(() => {
     const unsub = subscribeToAuth(async (user) => {
+      if (user && !user.emailVerified) {
+        await logoutUser().catch(() => {});
+        setFbUser(null);
+        setProfile(null);
+        setSignInError(
+          langRef.current === 'bn'
+            ? 'অনুগ্রহ করে ভেরিফাইড Google/Gmail অ্যাকাউন্ট দিয়ে সাইন-ইন করুন।'
+            : 'Please sign in with a verified Google (Gmail) account.'
+        );
+        setAuthReady(true);
+        return;
+      }
       setFbUser(user);
       if (user) {
         const prefs = await loadPreferences();
@@ -306,10 +323,35 @@ export default function App() {
   }, [isOnline, fbUser, pendingCount, syncing, handleSyncNow]);
 
   const handleGoogleSignIn = async () => {
+    if (!FIREBASE_CONFIGURED) {
+      setSignInError(
+        lang === 'bn'
+          ? 'Firebase কানেকশন পাওয়া যায়নি।'
+          : 'Firebase connection is not configured.'
+      );
+      return;
+    }
+    if (!isOnline) {
+      setSignInError(
+        lang === 'bn'
+          ? 'প্রথমবার Gmail সাইন-ইন করতে ইন্টারনেট সংযোগ চালু করুন।'
+          : 'Please connect to the internet to sign in with Google (Gmail).'
+      );
+      return;
+    }
     setSignInBusy(true);
     setSignInError(null);
     try {
-      await signInWithGoogle();
+      const user = await signInWithGoogle();
+      if (!user.emailVerified) {
+        await logoutUser().catch(() => {});
+        setSignInError(
+          lang === 'bn'
+            ? 'অনুগ্রহ করে ভেরিফাইড Google/Gmail অ্যাকাউন্ট দিয়ে সাইন-ইন করুন।'
+            : 'Please sign in with a verified Google (Gmail) account.'
+        );
+        return;
+      }
       setScreen('dashboard');
     } catch (err) {
       setSignInError(formatAuthError(err, lang));
@@ -380,7 +422,7 @@ export default function App() {
 
     if (isOnline) {
       try {
-        await upsertPersonalAccountCloud(record);
+        await upsertPersonalAccountCloud(record, !existing);
         await putPersonalAccount({ ...record, syncState: 'synced' });
         setAccounts(await getPersonalAccounts(fbUser.uid));
         await refreshPendingCount(fbUser.uid);
@@ -525,7 +567,7 @@ export default function App() {
 
     if (isOnline) {
       try {
-        await upsertPersonalTransactionCloud(record);
+        await upsertPersonalTransactionCloud(record, !existing);
         await putPersonalTransaction({ ...record, syncState: 'synced' });
         setTransactions(await getPersonalTransactions(fbUser.uid));
         await refreshPendingCount(fbUser.uid);
@@ -645,7 +687,7 @@ export default function App() {
     );
   }
 
-  if (!fbUser || !profile) {
+  if (!fbUser || !fbUser.emailVerified || !profile) {
     return (
       <SignInScreen
         lang={lang}
@@ -653,7 +695,7 @@ export default function App() {
         onGoogleSignIn={handleGoogleSignIn}
         busy={signInBusy}
         error={signInError}
-        firebaseReady={FIREBASE_CONFIGURED}
+        firebaseReady={firebaseConnected}
         isOnline={isOnline}
       />
     );

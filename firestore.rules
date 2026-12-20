@@ -272,7 +272,7 @@ service cloud.firestore {
 
     // ---- Personal Accounts (Owner-Only) ----
     match /personal_accounts/{accountId} {
-      allow get: if isValidId(accountId) && isVerified() && existing().ownerUid == request.auth.uid;
+      allow get: if isValidId(accountId) && isVerified() && (resource == null || resource.data.ownerUid == request.auth.uid);
       allow list: if isVerified() && resource.data.ownerUid == request.auth.uid;
       allow create: if isValidId(accountId) &&
         isVerified() &&
@@ -295,7 +295,7 @@ service cloud.firestore {
 
     // ---- Personal Transactions (Owner-Only) ----
     match /personal_transactions/{transactionId} {
-      allow get: if isValidId(transactionId) && isVerified() && existing().ownerUid == request.auth.uid;
+      allow get: if isValidId(transactionId) && isVerified() && (resource == null || resource.data.ownerUid == request.auth.uid);
       allow list: if isVerified() && resource.data.ownerUid == request.auth.uid;
       allow create: if isValidId(transactionId) &&
         isVerified() &&

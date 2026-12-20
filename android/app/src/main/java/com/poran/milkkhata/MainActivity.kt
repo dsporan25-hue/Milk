@@ -308,7 +308,7 @@ class MainActivity : Activity() {
                         error: WebResourceError?
                     ) {
                         super.onReceivedError(view, request, error)
-                        if (request?.isForMainFrame == true && request.url?.host == APP_HOST) {
+                        if (request?.isForMainFrame == true && request?.url?.host == APP_HOST) {
                             runOnUiThread {
                                 setContentView(buildFallbackView("Unable to load Milk Khata assets: ${error?.description}"))
                             }

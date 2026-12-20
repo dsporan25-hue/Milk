@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowLeft, Edit2, MapPin, Phone, Plus, Trash2 } from 'lucide-react';
+import { ArrowLeft, Edit2, Phone, Plus, Trash2 } from 'lucide-react';
 import type { AccountingTransaction, CurrencyCode, LanguageCode, PersonalAccount } from '../types';
 import {
   computeTotals,
@@ -59,12 +59,6 @@ export function CustomerDetailsView({
                 <span className="inline-flex items-center gap-1">
                   <Phone className="w-3.5 h-3.5" />
                   {account.phone}
-                </span>
-              )}
-              {account.address && (
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="w-3.5 h-3.5" />
-                  {account.address}
                 </span>
               )}
               {account.defaultRate ? (
