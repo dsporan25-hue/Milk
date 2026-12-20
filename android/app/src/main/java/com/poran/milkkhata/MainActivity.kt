@@ -34,8 +34,8 @@ import java.util.Locale
 
 /**
  * Pure zero-AndroidX host activity for Milk Khata (com.poran.milkkhata).
- * Serves bundled assets over https://appassets.androidplatform.net/ so Firebase Auth,
- * IndexedDB, and offline storage work smoothly across Android 8–15.
+ * Serves bundled assets over https://modified-slice-t83b3.firebaseapp.com/ (the project's
+ * authorized Firebase authDomain) while routing /__/auth/* to Firebase's live servers.
  */
 class MainActivity : Activity() {
     companion object {
@@ -138,6 +138,10 @@ class MainActivity : Activity() {
 
     private fun closePopup() {
         try {
+            CookieManager.getInstance().flush()
+        } catch (_: Throwable) {
+        }
+        try {
             popupWebView?.destroy()
         } catch (_: Throwable) {
         }
@@ -168,13 +172,13 @@ class MainActivity : Activity() {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#F6F9F7"))
+            setBackgroundColor(Color.parseColor("#F4F6F5"))
             setPadding(pad, pad, pad, pad)
             addView(TextView(this@MainActivity).apply {
                 text = "Milk Khata"
                 textSize = 24f
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.parseColor("#0B5E42"))
+                setTextColor(Color.parseColor("#0A4D3C"))
                 gravity = Gravity.CENTER
             })
             addView(TextView(this@MainActivity).apply {
@@ -186,7 +190,7 @@ class MainActivity : Activity() {
             })
             addView(Button(this@MainActivity).apply {
                 text = "Retry"
-                setBackgroundColor(Color.parseColor("#0B5E42"))
+                setBackgroundColor(Color.parseColor("#0A4D3C"))
                 setTextColor(Color.WHITE)
                 setOnClickListener {
                     MilkKhataApp.clearCrashTrace(this@MainActivity)
@@ -211,7 +215,7 @@ class MainActivity : Activity() {
         }
 
         val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#F6F9F7"))
+            setBackgroundColor(Color.parseColor("#F4F6F5"))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -241,7 +245,7 @@ class MainActivity : Activity() {
 
         try {
             val wv = WebView(this).apply {
-                setBackgroundColor(Color.parseColor("#F6F9F7"))
+                setBackgroundColor(Color.parseColor("#F4F6F5"))
                 overScrollMode = View.OVER_SCROLL_NEVER
                 layoutParams = FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
@@ -311,7 +315,11 @@ class MainActivity : Activity() {
                         error: WebResourceError?
                     ) {
                         super.onReceivedError(view, request, error)
-                        if (request?.isForMainFrame == true && request?.url?.host == APP_HOST) {
+                        val path = request?.url?.path ?: "/"
+                        if (request?.isForMainFrame == true &&
+                            request.url?.host == APP_HOST &&
+                            !path.startsWith("/__/")
+                        ) {
                             runOnUiThread {
                                 setContentView(buildFallbackView("Unable to load Milk Khata assets: ${error?.description}"))
                             }
@@ -376,6 +384,14 @@ class MainActivity : Activity() {
                                         return false
                                     }
 
+                                    override fun onPageFinished(v: WebView?, url: String?) {
+                                        super.onPageFinished(v, url)
+                                        try {
+                                            CookieManager.getInstance().flush()
+                                        } catch (_: Throwable) {
+                                        }
+                                    }
+
                                     override fun onRenderProcessGone(
                                         v: WebView?,
                                         detail: RenderProcessGoneDetail?
@@ -385,7 +401,9 @@ class MainActivity : Activity() {
                                     }
                                 }
                                 webChromeClient = object : WebChromeClient() {
-                                    override fun onCloseWindow(window: WebView?) = closePopup()
+                                    override fun onCloseWindow(window: WebView?) {
+                                        runOnUiThread { closePopup() }
+                                    }
                                 }
                             }
                             val dialog = Dialog(
@@ -444,6 +462,10 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() {
+        try {
+            CookieManager.getInstance().flush()
+        } catch (_: Throwable) {
+        }
         try {
             webView?.onPause()
         } catch (_: Throwable) {

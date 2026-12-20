@@ -66,20 +66,20 @@ export function GroupMembersView({
   return (
     <div className="max-w-3xl mx-auto space-y-6">
       <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3.5">
           <button
             type="button"
             onClick={onBack}
             aria-label="Back"
-            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-white dark:bg-[#101C17] flex items-center justify-center text-[#111D18] dark:text-[#ECF3EF] cursor-pointer"
+            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] flex items-center justify-center text-[#0E1B16] dark:text-[#EDF4F0] hover:bg-[#EDF4F0] dark:hover:bg-[#14261E] cursor-pointer"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold text-[#111D18] dark:text-[#ECF3EF]">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-[#0E1B16] dark:text-[#EDF4F0]">
               {t.members} · {group.groupName}
             </h1>
-            <p className="text-xs text-[#546A5F] dark:text-[#92A89C] font-mono">
+            <p className="text-xs text-[#5A7065] dark:text-[#8CA397] font-mono">
               {group.groupId} · {members.length} {t.members}
             </p>
           </div>
@@ -89,7 +89,7 @@ export function GroupMembersView({
           <button
             type="button"
             onClick={() => setLeaveOpen(true)}
-            className="min-h-[42px] px-4 rounded-xl border border-red-300 dark:border-red-900 text-xs font-medium text-[#B42318] dark:text-[#F87171] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[42px] px-4 rounded-xl border border-red-300 dark:border-red-900/70 text-xs font-semibold text-[#B42318] dark:text-[#F87171] inline-flex items-center gap-1.5 cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             {t.leaveGroup}
@@ -98,17 +98,17 @@ export function GroupMembersView({
       </div>
 
       {/* Member List */}
-      <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] divide-y divide-[#E9EFEA] dark:divide-[#182821]">
+      <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] divide-y divide-[#E6ECE9] dark:divide-[#182922] overflow-hidden">
         {members.map((m) => (
-          <div key={m.membershipId} className="px-5 py-4 flex items-center justify-between gap-4">
-            <div className="flex items-center gap-3 min-w-0">
+          <div key={m.membershipId} className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#F7FAF8] dark:hover:bg-[#12211B] transition-colors">
+            <div className="flex items-center gap-3.5 min-w-0">
               <UserAvatar photoUrl={m.photoUrl} name={m.displayName} size={42} />
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#111D18] dark:text-[#ECF3EF] truncate">
+                <p className="text-sm font-semibold text-[#0E1B16] dark:text-[#EDF4F0] truncate">
                   {m.displayName}
                   {m.uid === currentUid ? (isBn ? ' (আপনি)' : ' (You)') : ''}
                 </p>
-                <p className="text-xs text-[#5E7368] dark:text-[#869E92] truncate">
+                <p className="text-xs text-[#5A7065] dark:text-[#8CA397] truncate">
                   {m.role === 'admin' ? t.admin : t.member}
                   {m.email ? ` · ${m.email}` : ''}
                 </p>
@@ -119,7 +119,7 @@ export function GroupMembersView({
                 type="button"
                 onClick={() => setRemoveTarget(m)}
                 aria-label={`${t.remove} ${m.displayName}`}
-                className="min-h-[38px] px-3 rounded-lg text-xs font-medium text-[#B42318] hover:bg-red-50 dark:hover:bg-red-950/40 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="min-h-[38px] px-3 rounded-lg text-xs font-semibold text-[#B42318] hover:bg-red-50 dark:hover:bg-red-950/40 inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 {t.remove}
@@ -133,15 +133,15 @@ export function GroupMembersView({
       {isAdmin && (
         <form
           onSubmit={handleRotatePassword}
-          className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-6 space-y-4"
+          className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] p-6 space-y-4"
         >
           <div className="flex items-center gap-2.5">
-            <KeyRound className="w-5 h-5 text-[#0B5E42] dark:text-[#34D399]" />
-            <h2 className="text-base font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+            <KeyRound className="w-5 h-5 text-[#B7791F] dark:text-[#FBBF24]" />
+            <h2 className="font-display text-base font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
               {t.changePassword}
             </h2>
           </div>
-          <p className="text-xs text-[#546A5F] dark:text-[#92A89C]">
+          <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">
             {isBn
               ? 'নতুন পাসওয়ার্ড দিলে আগের পাসওয়ার্ড আর কাজ করবে না। বর্তমান সদস্যরা যুক্ত থাকবেন।'
               : 'Rotating the password immediately invalidates the old password for new joins while keeping current members active.'}
@@ -154,7 +154,7 @@ export function GroupMembersView({
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder={isBn ? 'নতুন পাসওয়ার্ড' : 'New password'}
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm text-[#111D18] dark:text-[#ECF3EF]"
+              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
             />
             <input
               type="password"
@@ -163,14 +163,14 @@ export function GroupMembersView({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder={t.confirmPassword}
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm text-[#111D18] dark:text-[#ECF3EF]"
+              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
             />
           </div>
           {pwError && <p className="text-xs text-[#B42318] dark:text-[#F87171]">{pwError}</p>}
           <button
             type="submit"
             disabled={pwBusy}
-            className="min-h-[44px] px-5 rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
+            className="min-h-[44px] px-5 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
           >
             {pwBusy ? '...' : t.save}
           </button>

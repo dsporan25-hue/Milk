@@ -37,30 +37,32 @@ export function SettingsView({
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-[#111D18] dark:text-[#ECF3EF]">{t.settings}</h1>
-        <p className="mt-1 text-sm text-[#546A5F] dark:text-[#92A89C]">
+        <h1 className="font-display text-2xl font-bold tracking-tight text-[#0E1B16] dark:text-[#EDF4F0]">
+          {t.settings}
+        </h1>
+        <p className="mt-1 text-sm text-[#5A7065] dark:text-[#8CA397]">
           {isBn
             ? 'ভাষা, থিম, মুদ্রা এবং অফলাইন সিঙ্ক নিয়ন্ত্রণ করুন।'
             : 'Manage language, theme, currency, and cloud synchronization preferences.'}
         </p>
       </div>
 
-      {/* Preferences */}
-      <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] divide-y divide-[#E9EFEA] dark:divide-[#182821]">
+      {/* Grouped Preferences Sheet */}
+      <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] divide-y divide-[#E6ECE9] dark:divide-[#182922] overflow-hidden">
         {/* Language */}
         <div className="p-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-[#111D18] dark:text-[#ECF3EF]">{t.language}</p>
-            <p className="text-xs text-[#5E7368] dark:text-[#869E92]">English / বাংলা</p>
+            <p className="text-sm font-semibold text-[#0E1B16] dark:text-[#EDF4F0]">{t.language}</p>
+            <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">English · বাংলা</p>
           </div>
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E8EFEA] dark:bg-[#13221C]">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E6ECE9] dark:bg-[#12211B]">
             <button
               type="button"
               onClick={() => onChangeLang('en')}
-              className={`min-h-[38px] px-3.5 rounded-lg text-xs font-medium cursor-pointer ${
+              className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 lang === 'en'
-                  ? 'bg-white dark:bg-[#1D352B] text-[#0B5E42] dark:text-[#34D399]'
-                  : 'text-[#4F6359] dark:text-[#9BB0A5]'
+                  ? 'bg-[#0A4D3C] text-white dark:bg-[#1B3D30] dark:text-[#34D399]'
+                  : 'text-[#4F6359] dark:text-[#8CA397]'
               }`}
             >
               English
@@ -68,10 +70,10 @@ export function SettingsView({
             <button
               type="button"
               onClick={() => onChangeLang('bn')}
-              className={`min-h-[38px] px-3.5 rounded-lg text-xs font-medium cursor-pointer ${
+              className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 lang === 'bn'
-                  ? 'bg-white dark:bg-[#1D352B] text-[#0B5E42] dark:text-[#34D399]'
-                  : 'text-[#4F6359] dark:text-[#9BB0A5]'
+                  ? 'bg-[#0A4D3C] text-white dark:bg-[#1B3D30] dark:text-[#34D399]'
+                  : 'text-[#4F6359] dark:text-[#8CA397]'
               }`}
             >
               বাংলা
@@ -82,19 +84,19 @@ export function SettingsView({
         {/* Appearance */}
         <div className="p-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-[#111D18] dark:text-[#ECF3EF]">{t.appearance}</p>
-            <p className="text-xs text-[#5E7368] dark:text-[#869E92]">
+            <p className="text-sm font-semibold text-[#0E1B16] dark:text-[#EDF4F0]">{t.appearance}</p>
+            <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">
               {isBn ? 'লাইট অথবা ডার্ক মোড নির্বাচন করুন' : 'Choose light or dark mode'}
             </p>
           </div>
-          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E8EFEA] dark:bg-[#13221C]">
+          <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E6ECE9] dark:bg-[#12211B]">
             <button
               type="button"
               onClick={() => onChangeTheme('light')}
-              className={`min-h-[38px] px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 theme === 'light'
-                  ? 'bg-white text-[#0B5E42]'
-                  : 'text-[#4F6359] dark:text-[#9BB0A5]'
+                  ? 'bg-[#0A4D3C] text-white'
+                  : 'text-[#4F6359] dark:text-[#8CA397]'
               }`}
             >
               <Sun className="w-3.5 h-3.5" />
@@ -103,10 +105,10 @@ export function SettingsView({
             <button
               type="button"
               onClick={() => onChangeTheme('dark')}
-              className={`min-h-[38px] px-3 rounded-lg text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer ${
+              className={`min-h-[38px] px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
                 theme === 'dark'
-                  ? 'bg-[#1D352B] text-[#34D399]'
-                  : 'text-[#4F6359] dark:text-[#9BB0A5]'
+                  ? 'bg-[#1B3D30] text-[#34D399]'
+                  : 'text-[#4F6359] dark:text-[#8CA397]'
               }`}
             >
               <Moon className="w-3.5 h-3.5" />
@@ -118,13 +120,13 @@ export function SettingsView({
         {/* Currency */}
         <div className="p-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-[#111D18] dark:text-[#ECF3EF]">{t.currency}</p>
-            <p className="text-xs text-[#5E7368] dark:text-[#869E92]">৳ BDT · ₹ INR · $ USD</p>
+            <p className="text-sm font-semibold text-[#0E1B16] dark:text-[#EDF4F0]">{t.currency}</p>
+            <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">৳ BDT · ₹ INR · $ USD</p>
           </div>
           <select
             value={currency}
             onChange={(e) => onChangeCurrency(e.target.value as CurrencyCode)}
-            className="min-h-[42px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-white dark:bg-[#101C17] text-sm text-[#111D18] dark:text-[#ECF3EF]"
+            className="min-h-[42px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] text-sm font-medium text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
           >
             <option value="BDT">৳ BDT (Taka)</option>
             <option value="INR">₹ INR (Rupee)</option>
@@ -135,10 +137,10 @@ export function SettingsView({
         {/* Sync */}
         <div className="p-5 flex items-center justify-between gap-4">
           <div>
-            <p className="text-sm font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+            <p className="text-sm font-semibold text-[#0E1B16] dark:text-[#EDF4F0]">
               {isBn ? 'ফায়ারবেস সিঙ্ক' : 'Cloud Synchronization'}
             </p>
-            <p className="text-xs text-[#5E7368] dark:text-[#869E92]">
+            <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">
               {isOnline ? (isBn ? 'অনলাইন' : 'Online') : isBn ? 'অফলাইন' : 'Offline'} ·{' '}
               {pendingCount > 0 ? `${pendingCount} ${t.pending}` : t.synced}
             </p>
@@ -147,7 +149,7 @@ export function SettingsView({
             type="button"
             disabled={syncing || !isOnline}
             onClick={onSyncNow}
-            className="min-h-[42px] px-4 rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50"
+            className="min-h-[42px] px-4 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-xs font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
             {t.syncNow}
@@ -155,30 +157,30 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* Security & Android Info */}
-      <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-5 space-y-4">
+      {/* Security & Studio Info */}
+      <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] p-5 space-y-4">
         <div className="flex items-start gap-3">
-          <ShieldCheck className="w-5 h-5 text-[#0B5E42] dark:text-[#34D399] mt-0.5 shrink-0" />
-          <div className="text-sm text-[#354A40] dark:text-[#CBDCD3]">
-            <p className="font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+          <ShieldCheck className="w-5 h-5 text-[#0A4D3C] dark:text-[#34D399] mt-0.5 shrink-0" />
+          <div className="text-sm">
+            <p className="font-display font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
               {isBn ? 'সুরক্ষা ও গোপনীয়তা' : 'Security & Privacy'}
             </p>
-            <p className="mt-1 text-xs text-[#5E7368] dark:text-[#869E92] leading-relaxed">
+            <p className="mt-1 text-xs text-[#5A7065] dark:text-[#8CA397] leading-relaxed">
               {isBn
                 ? 'সকল ব্যক্তিগত হিসাব শুধুমাত্র আপনার Google UID দিয়ে সুরক্ষিত। গ্রুপ পাসওয়ার্ড কখনোই প্লেইনটেক্সটে সংরক্ষিত হয় না।'
                 : 'Personal records are strictly scoped to your verified Google account. Group passwords use salted scrypt hashing verified on the server.'}
             </p>
             {FIREBASE_PROJECT_ID && (
-              <p className="mt-1 text-xs font-mono text-[#6B8075]">
+              <p className="mt-1.5 text-xs font-mono text-[#5A7065] dark:text-[#8CA397]">
                 Project: {FIREBASE_PROJECT_ID}
               </p>
             )}
           </div>
         </div>
-        <div className="flex items-start gap-3 pt-3 border-t border-[#E9EFEA] dark:border-[#182821]">
-          <Smartphone className="w-5 h-5 text-[#0B5E42] dark:text-[#34D399] mt-0.5 shrink-0" />
-          <div className="text-xs text-[#5E7368] dark:text-[#869E92] leading-relaxed">
-            <p className="text-sm font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+        <div className="flex items-start gap-3 pt-4 border-t border-[#E6ECE9] dark:border-[#182922]">
+          <Smartphone className="w-5 h-5 text-[#B7791F] dark:text-[#FBBF24] mt-0.5 shrink-0" />
+          <div className="text-xs text-[#5A7065] dark:text-[#8CA397] leading-relaxed">
+            <p className="font-display text-sm font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
               Milk Khata · Poran Studio
             </p>
             <p className="mt-0.5">
@@ -192,7 +194,7 @@ export function SettingsView({
       <button
         type="button"
         onClick={onLogout}
-        className="w-full min-h-[48px] rounded-xl border border-red-300 dark:border-red-900 text-[#B42318] dark:text-[#F87171] hover:bg-red-50 dark:hover:bg-red-950/30 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+        className="w-full min-h-[48px] rounded-xl border border-red-300 dark:border-red-900/70 text-[#B42318] dark:text-[#F87171] hover:bg-red-50 dark:hover:bg-red-950/30 text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
       >
         <LogOut className="w-4 h-4" />
         {t.logout}

@@ -2,19 +2,22 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-display: "Bricolage Grotesque", "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
   --font-bengali: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-brand: #0b5e42;
-  --color-brand-hover: #084732;
-  --color-brand-deep: #063727;
+  --color-brand: #0a4d3c;
+  --color-brand-hover: #073a2d;
+  --color-brand-deep: #062b22;
+  --color-brand-rail: #08382b;
   --color-brand-mint: #10b981;
+  --color-accent-brass: #b7791f;
   --color-surface-light: #ffffff;
-  --color-canvas-light: #f6f9f7;
-  --color-border-light: #e0e8e3;
-  --color-surface-dark: #101c17;
-  --color-canvas-dark: #09110e;
-  --color-border-dark: #1c2f27;
+  --color-canvas-light: #f4f6f5;
+  --color-border-light: #dce3df;
+  --color-surface-dark: #0e1a15;
+  --color-canvas-dark: #08100d;
+  --color-border-dark: #1b2d26;
 }
 
 :root {
@@ -34,6 +37,12 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
+}
+
 button,
 a,
 select,
@@ -48,6 +57,13 @@ textarea {
 
 .text-balance {
   text-wrap: balance;
+}
+
+.ledger-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 32px 32px;
 }
 
 .pt-safe {

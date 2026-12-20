@@ -29,26 +29,26 @@ export class ErrorBoundary extends React.Component<{ children: React.ReactNode }
       return this.props.children;
     }
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F6F9F7] dark:bg-[#09110E] p-6">
-        <div className="w-full max-w-md rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-8 text-center">
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F6F5] dark:bg-[#08100D] p-6">
+        <div className="w-full max-w-md rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] p-8 text-center">
           <img
             src={BRAND_ASSETS.logo}
             alt="Milk Khata"
-            className="w-16 h-16 rounded-2xl mx-auto mb-5 object-cover"
+            className="w-16 h-16 rounded-2xl mx-auto mb-5 object-cover border border-[#DCE3DF]/60 dark:border-[#1B2D26]"
           />
-          <h1 className="text-xl font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+          <h1 className="font-display text-xl font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
             Something went wrong
           </h1>
-          <p className="mt-2 text-sm text-[#4F6359] dark:text-[#9BB0A5] leading-relaxed">
+          <p className="mt-2 text-sm text-[#5A7065] dark:text-[#8CA397] leading-relaxed">
             Your saved entries are safe on this device. Reload the app to continue.
           </p>
-          <p className="mt-4 text-xs font-mono text-[#6B7E74] dark:text-[#7D9488] bg-[#F6F9F7] dark:bg-[#09110E] rounded-lg p-3 break-words text-left">
+          <p className="mt-4 text-xs font-mono text-[#5A7065] dark:text-[#8CA397] bg-[#F4F6F5] dark:bg-[#08100D] rounded-lg p-3 break-words text-left">
             {this.state.message.slice(0, 260)}
           </p>
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-6 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white font-medium text-sm transition-colors cursor-pointer"
+            className="mt-6 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white font-semibold text-sm transition-colors cursor-pointer"
           >
             <RefreshCw className="w-4 h-4" />
             Reload Milk Khata

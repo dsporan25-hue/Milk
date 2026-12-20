@@ -115,44 +115,44 @@ export function GroupDashboardView({
 
   return (
     <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
+      {/* Header Banner */}
+      <div className="rounded-2xl bg-[#08382B] text-white p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 ledger-grid-bg">
+        <div className="flex items-start gap-3.5">
           <button
             type="button"
             onClick={onBack}
             aria-label="Back"
-            className="min-w-[44px] min-h-[44px] rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-white dark:bg-[#101C17] flex items-center justify-center text-[#111D18] dark:text-[#ECF3EF] cursor-pointer shrink-0"
+            className="min-w-[42px] min-h-[42px] rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 flex items-center justify-center text-white cursor-pointer shrink-0 transition-colors"
           >
             <ArrowLeft className="w-4 h-4" />
           </button>
           <div>
-            <h1 className="text-2xl font-bold text-[#111D18] dark:text-[#ECF3EF]">
+            <h1 className="font-display text-2xl font-bold tracking-tight text-white">
               {group.groupName}
             </h1>
-            <p className="mt-1 text-xs text-[#546A5F] dark:text-[#92A89C] font-mono">
+            <p className="mt-1 text-xs text-[#A8C6BA] font-mono">
               {group.groupId} · {group.myRole === 'admin' ? t.admin : t.member} ·{' '}
               {group.memberCount} {t.members}
             </p>
             {group.description && (
-              <p className="mt-1 text-sm text-[#4F6359] dark:text-[#9BB0A5]">{group.description}</p>
+              <p className="mt-1.5 text-sm text-[#DCEAE4]">{group.description}</p>
             )}
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={handleCopyId}
-            className="min-h-[42px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-white dark:bg-[#101C17] text-xs font-medium text-[#111D18] dark:text-[#ECF3EF] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[40px] px-3.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
-            {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+            {copied ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
             {copied ? t.copied : t.copyId}
           </button>
           <button
             type="button"
             onClick={onOpenMembers}
-            className="min-h-[42px] px-4 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-white dark:bg-[#101C17] text-xs font-medium text-[#111D18] dark:text-[#ECF3EF] inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[40px] px-3.5 rounded-xl border border-white/15 bg-white/10 hover:bg-white/15 text-xs font-semibold text-white inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Users className="w-3.5 h-3.5" />
             {t.members}
@@ -160,7 +160,7 @@ export function GroupDashboardView({
           <button
             type="button"
             onClick={onAddGroupTransaction}
-            className="min-h-[42px] px-4 rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            className="min-h-[40px] px-4 rounded-xl bg-[#D99126] hover:bg-[#B7791F] text-[#08100D] text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
           >
             <Plus className="w-4 h-4" />
             {t.navAddEntry}
@@ -169,7 +169,7 @@ export function GroupDashboardView({
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E8EFEA] dark:bg-[#13221C] w-fit">
+      <div className="flex items-center gap-1 p-1 rounded-xl bg-[#E6ECE9] dark:bg-[#12211B] w-fit max-w-full overflow-x-auto">
         {(
           [
             ['my-ledger', isBn ? 'আমার হিসাব' : 'My Private Ledger'],
@@ -181,10 +181,10 @@ export function GroupDashboardView({
             key={id}
             type="button"
             onClick={() => setTab(id)}
-            className={`min-h-[38px] px-3.5 rounded-lg text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+            className={`min-h-[38px] px-3.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
               tab === id
-                ? 'bg-white dark:bg-[#1D352B] text-[#0B5E42] dark:text-[#34D399]'
-                : 'text-[#4F6359] dark:text-[#9BB0A5]'
+                ? 'bg-[#0A4D3C] text-white dark:bg-[#1B3D30] dark:text-[#34D399]'
+                : 'text-[#4F6359] dark:text-[#8CA397] hover:text-[#0E1B16] dark:hover:text-[#EDF4F0]'
             }`}
           >
             {label}
@@ -194,41 +194,41 @@ export function GroupDashboardView({
 
       {tab === 'my-ledger' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-4">
-              <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">{t.totalIncome}</p>
-              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#0B6B47] dark:text-[#34D399]">
+          <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E6ECE9] dark:divide-[#182922]">
+            <div className="p-4 sm:p-5">
+              <p className="text-xs font-medium text-[#5A7065] dark:text-[#8CA397]">{t.totalIncome}</p>
+              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#0A4D3C] dark:text-[#34D399]">
                 {formatMoney(myTotals.income, currency)}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-4">
-              <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">{t.totalExpenses}</p>
+            <div className="p-4 sm:p-5 border-l lg:border-l-0 border-[#E6ECE9] dark:border-[#182922]">
+              <p className="text-xs font-medium text-[#5A7065] dark:text-[#8CA397]">{t.totalExpenses}</p>
               <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#B42318] dark:text-[#F87171]">
                 {formatMoney(myTotals.expense, currency)}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-4">
-              <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">{t.totalReceived}</p>
-              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#0B6B47] dark:text-[#34D399]">
+            <div className="p-4 sm:p-5">
+              <p className="text-xs font-medium text-[#5A7065] dark:text-[#8CA397]">{t.totalReceived}</p>
+              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#0A4D3C] dark:text-[#34D399]">
                 {formatMoney(myTotals.received, currency)}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-4">
-              <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">{t.totalOutstanding}</p>
-              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#A14D08] dark:text-[#FBBF24]">
+            <div className="p-4 sm:p-5 border-l lg:border-l-0 border-[#E6ECE9] dark:border-[#182922]">
+              <p className="text-xs font-medium text-[#5A7065] dark:text-[#8CA397]">{t.totalOutstanding}</p>
+              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#A15E07] dark:text-[#FBBF24]">
                 {formatMoney(myTotals.outstanding, currency)}
               </p>
             </div>
           </div>
 
           {/* Member's private customers inside this group */}
-          <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17]">
-            <div className="px-5 py-4 border-b border-[#E9EFEA] dark:border-[#182821] flex items-center justify-between gap-3">
+          <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E6ECE9] dark:border-[#182922] flex items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+                <h2 className="font-display text-base font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
                   {isBn ? 'আমার গ্রুপ ক্রেতা' : 'My Group Customers'}
                 </h2>
-                <p className="text-xs text-[#5E7368] dark:text-[#869E92]">
+                <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">
                   {isBn
                     ? 'অন্য কোনো সদস্য বা অ্যাডমিন এই তালিকা দেখতে পারবেন না।'
                     : 'Strictly private — other members and admins cannot see your customers.'}
@@ -237,7 +237,7 @@ export function GroupDashboardView({
               <button
                 type="button"
                 onClick={() => setCustomerModal(true)}
-                className="min-h-[40px] px-3.5 rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+                className="min-h-[40px] px-3.5 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <UserPlus className="w-3.5 h-3.5" />
                 {t.addCustomer}
@@ -249,20 +249,25 @@ export function GroupDashboardView({
                 {t.noCustomersDesc}
               </p>
             ) : (
-              <div className="divide-y divide-[#E9EFEA] dark:divide-[#182821]">
+              <div className="divide-y divide-[#E6ECE9] dark:divide-[#182922]">
                 {myAccounts.map((acc) => (
-                  <div key={acc.accountId} className="px-5 py-3.5 flex items-center justify-between gap-3">
-                    <div>
-                      <p className="text-sm font-semibold text-[#111D18] dark:text-[#ECF3EF]">
-                        {acc.customerName}
-                      </p>
-                      <p className="text-xs text-[#5E7368] dark:text-[#869E92]">{acc.phone || '—'}</p>
+                  <div key={acc.accountId} className="px-5 py-3.5 flex items-center justify-between gap-3 hover:bg-[#F7FAF8] dark:hover:bg-[#12211B] transition-colors">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-9 h-9 rounded-xl bg-[#EDF4F0] dark:bg-[#142B22] text-[#0A4D3C] dark:text-[#34D399] font-display font-bold text-sm flex items-center justify-center shrink-0">
+                        {(acc.customerName.trim()[0] || '?').toUpperCase()}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#0E1B16] dark:text-[#EDF4F0] truncate">
+                          {acc.customerName}
+                        </p>
+                        <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">{acc.phone || '—'}</p>
+                      </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => setDeleteAccTarget(acc)}
                       aria-label={t.delete}
-                      className="min-w-[38px] min-h-[38px] rounded-lg flex items-center justify-center text-[#B42318] hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
+                      className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#B42318] hover:bg-red-50 dark:hover:bg-red-950/40 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -273,9 +278,9 @@ export function GroupDashboardView({
           </div>
 
           {/* Member's own group transactions */}
-          <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17]">
-            <div className="px-5 py-4 border-b border-[#E9EFEA] dark:border-[#182821]">
-              <h2 className="text-base font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+          <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E6ECE9] dark:border-[#182922]">
+              <h2 className="font-display text-base font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
                 {isBn ? 'আমার লেনদেন' : 'My Group Entries'}
               </h2>
             </div>
@@ -284,14 +289,14 @@ export function GroupDashboardView({
                 {t.noTransactionsDesc}
               </p>
             ) : (
-              <div className="divide-y divide-[#E9EFEA] dark:divide-[#182821]">
+              <div className="divide-y divide-[#E6ECE9] dark:divide-[#182922]">
                 {myTransactions.map((tx) => (
-                  <div key={tx.transactionId} className="px-5 py-3.5 flex items-center justify-between gap-4">
+                  <div key={tx.transactionId} className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F7FAF8] dark:hover:bg-[#12211B] transition-colors">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#111D18] dark:text-[#ECF3EF] truncate">
+                      <p className="text-sm font-semibold text-[#0E1B16] dark:text-[#EDF4F0] truncate">
                         {accountMap.get(tx.accountId) || tx.customerName || 'Account'}
                       </p>
-                      <p className="text-xs text-[#5E7368] dark:text-[#869E92] truncate">
+                      <p className="text-xs text-[#5A7065] dark:text-[#8CA397] truncate">
                         {getTypeLabel(tx.type, lang)} · {formatDateLabel(tx.transactionDate, lang)}
                         {tx.sharedWithGroup
                           ? isBn
@@ -303,15 +308,15 @@ export function GroupDashboardView({
                         {tx.description ? ` · ${tx.description}` : ''}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <p className={`text-sm font-semibold font-mono tabular-nums ${getTypeTextClass(tx.type)}`}>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <p className={`text-sm font-bold font-mono tabular-nums ${getTypeTextClass(tx.type)}`}>
                         {getTypeSign(tx.type)}
                         {formatMoney(tx.amount, currency)}
                       </p>
                       <button
                         type="button"
                         onClick={() => onEditGroupTransaction(tx)}
-                        className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#546A5F] hover:bg-[#E8EFEA] dark:hover:bg-[#1B2E26] cursor-pointer"
+                        className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#5A7065] hover:bg-[#E6ECE9] dark:hover:bg-[#1B2E26] cursor-pointer"
                       >
                         <Edit2 className="w-4 h-4" />
                       </button>
@@ -333,39 +338,39 @@ export function GroupDashboardView({
 
       {tab === 'shared' && (
         <div className="space-y-6">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-4">
-              <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">{t.totalIncome}</p>
-              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#0B6B47] dark:text-[#34D399]">
+          <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#E6ECE9] dark:divide-[#182922]">
+            <div className="p-4 sm:p-5">
+              <p className="text-xs font-medium text-[#5A7065] dark:text-[#8CA397]">{t.totalIncome}</p>
+              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#0A4D3C] dark:text-[#34D399]">
                 {formatMoney(sharedTotals.income, currency)}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-4">
-              <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">{t.totalExpenses}</p>
+            <div className="p-4 sm:p-5 border-l lg:border-l-0 border-[#E6ECE9] dark:border-[#182922]">
+              <p className="text-xs font-medium text-[#5A7065] dark:text-[#8CA397]">{t.totalExpenses}</p>
               <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#B42318] dark:text-[#F87171]">
                 {formatMoney(sharedTotals.expense, currency)}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-4">
-              <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">{t.totalReceived}</p>
-              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#0B6B47] dark:text-[#34D399]">
+            <div className="p-4 sm:p-5">
+              <p className="text-xs font-medium text-[#5A7065] dark:text-[#8CA397]">{t.totalReceived}</p>
+              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#0A4D3C] dark:text-[#34D399]">
                 {formatMoney(sharedTotals.received, currency)}
               </p>
             </div>
-            <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-4">
-              <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">{t.totalOutstanding}</p>
-              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#A14D08] dark:text-[#FBBF24]">
+            <div className="p-4 sm:p-5 border-l lg:border-l-0 border-[#E6ECE9] dark:border-[#182922]">
+              <p className="text-xs font-medium text-[#5A7065] dark:text-[#8CA397]">{t.totalOutstanding}</p>
+              <p className="mt-1 text-xl font-bold font-mono tabular-nums text-[#A15E07] dark:text-[#FBBF24]">
                 {formatMoney(sharedTotals.outstanding, currency)}
               </p>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17]">
-            <div className="px-5 py-4 border-b border-[#E9EFEA] dark:border-[#182821]">
-              <h2 className="text-base font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+          <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] overflow-hidden">
+            <div className="px-5 py-4 border-b border-[#E6ECE9] dark:border-[#182922]">
+              <h2 className="font-display text-base font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
                 {isBn ? 'শেয়ারকৃত লেনদেন' : 'Explicitly Shared Group Entries'}
               </h2>
-              <p className="text-xs text-[#5E7368] dark:text-[#869E92]">
+              <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">
                 {isBn
                   ? 'শুধুমাত্র যে এন্ট্রিগুলো সদস্যরা শেয়ার করেছেন সেগুলোই এখানে দেখা যায়।'
                   : 'Only transactions members explicitly opted to share appear in this report.'}
@@ -376,19 +381,19 @@ export function GroupDashboardView({
                 {isBn ? 'এখনো কোনো এন্ট্রি শেয়ার করা হয়নি।' : 'No entries have been shared with this group yet.'}
               </p>
             ) : (
-              <div className="divide-y divide-[#E9EFEA] dark:divide-[#182821]">
+              <div className="divide-y divide-[#E6ECE9] dark:divide-[#182922]">
                 {sharedTransactions.map((tx) => (
-                  <div key={tx.transactionId} className="px-5 py-3.5 flex items-center justify-between gap-4">
+                  <div key={tx.transactionId} className="px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-[#F7FAF8] dark:hover:bg-[#12211B] transition-colors">
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-[#111D18] dark:text-[#ECF3EF] truncate">
+                      <p className="text-sm font-semibold text-[#0E1B16] dark:text-[#EDF4F0] truncate">
                         {tx.ownerName || 'Member'} · {getTypeLabel(tx.type, lang)}
                       </p>
-                      <p className="text-xs text-[#5E7368] dark:text-[#869E92] truncate">
+                      <p className="text-xs text-[#5A7065] dark:text-[#8CA397] truncate">
                         {formatDateLabel(tx.transactionDate, lang)}
                         {tx.description ? ` · ${tx.description}` : ''}
                       </p>
                     </div>
-                    <p className={`text-sm font-semibold font-mono tabular-nums shrink-0 ${getTypeTextClass(tx.type)}`}>
+                    <p className={`text-sm font-bold font-mono tabular-nums shrink-0 ${getTypeTextClass(tx.type)}`}>
                       {getTypeSign(tx.type)}
                       {formatMoney(tx.amount, currency)}
                     </p>
@@ -401,7 +406,7 @@ export function GroupDashboardView({
       )}
 
       {tab === 'activity' && (
-        <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] divide-y divide-[#E9EFEA] dark:divide-[#182821]">
+        <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] divide-y divide-[#E6ECE9] dark:divide-[#182922] overflow-hidden">
           {activity.length === 0 ? (
             <p className="px-5 py-10 text-sm text-[#5A7065] dark:text-[#8CA397] text-center">
               {isBn ? 'কোনো অ্যাক্টিভিটি পাওয়া যায়নি।' : 'No group activity recorded yet.'}
@@ -409,8 +414,8 @@ export function GroupDashboardView({
           ) : (
             activity.map((item) => (
               <div key={item.activityId} className="px-5 py-3.5">
-                <p className="text-sm text-[#111D18] dark:text-[#ECF3EF]">{item.summary}</p>
-                <p className="mt-0.5 text-xs text-[#5E7368] dark:text-[#869E92]">
+                <p className="text-sm text-[#0E1B16] dark:text-[#EDF4F0]">{item.summary}</p>
+                <p className="mt-0.5 text-xs text-[#5A7065] dark:text-[#8CA397]">
                   {item.actorName} · {new Date(item.createdAt).toLocaleString()}
                 </p>
               </div>
@@ -422,22 +427,22 @@ export function GroupDashboardView({
       {/* Add Group Customer Modal */}
       {customerModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="w-full max-w-sm rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-6">
+          <div className="w-full max-w-sm rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] p-6">
             <div className="flex items-center justify-between mb-4">
-              <h2 className="text-lg font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+              <h2 className="font-display text-lg font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
                 {t.addCustomer}
               </h2>
               <button
                 type="button"
                 onClick={() => setCustomerModal(false)}
-                className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#546A5F] cursor-pointer"
+                className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#5A7065] hover:bg-[#EDF4F0] dark:hover:bg-[#14261E] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSaveCustomer} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">
+                <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
                   {t.customerName} *
                 </label>
                 <input
@@ -445,32 +450,32 @@ export function GroupDashboardView({
                   required
                   value={custName}
                   onChange={(e) => setCustName(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm text-[#111D18] dark:text-[#ECF3EF]"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">
+                <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
                   {t.phone}
                 </label>
                 <input
                   type="tel"
                   value={custPhone}
                   onChange={(e) => setCustPhone(e.target.value)}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm text-[#111D18] dark:text-[#ECF3EF]"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
                 />
               </div>
               <div className="flex justify-end gap-3 pt-1">
                 <button
                   type="button"
                   onClick={() => setCustomerModal(false)}
-                  className="min-h-[42px] px-4 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] text-sm cursor-pointer"
+                  className="min-h-[42px] px-4 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] text-sm font-medium text-[#0E1B16] dark:text-[#EDF4F0] cursor-pointer"
                 >
                   {t.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-[42px] px-5 rounded-xl bg-[#0B5E42] text-white text-sm font-semibold cursor-pointer"
+                  className="min-h-[42px] px-5 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold cursor-pointer"
                 >
                   {t.save}
                 </button>

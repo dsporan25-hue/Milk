@@ -36,6 +36,8 @@ import {
   fetchPersonalAccountsCloud,
   fetchPersonalTransactionsCloud,
   formatAuthError,
+  getRuntimeOriginInfo,
+  isUnauthorizedDomainError,
   logoutUser,
   signInWithGoogle,
   subscribeToAuth,
@@ -107,6 +109,7 @@ export default function App() {
   const [firebaseConnected, setFirebaseConnected] = useState(FIREBASE_CONFIGURED);
   const [signInBusy, setSignInBusy] = useState(false);
   const [signInError, setSignInError] = useState<string | null>(null);
+  const [unauthorizedHost, setUnauthorizedHost] = useState<string | null>(null);
   const [screen, setScreen] = useState<ScreenId>('dashboard');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -341,6 +344,7 @@ export default function App() {
     }
     setSignInBusy(true);
     setSignInError(null);
+    setUnauthorizedHost(null);
     try {
       const user = await signInWithGoogle();
       if (!user.emailVerified) {
@@ -354,6 +358,9 @@ export default function App() {
       }
       setScreen('dashboard');
     } catch (err) {
+      if (isUnauthorizedDomainError(err)) {
+        setUnauthorizedHost(getRuntimeOriginInfo().hostname || null);
+      }
       setSignInError(formatAuthError(err, lang));
     } finally {
       setSignInBusy(false);
@@ -681,7 +688,7 @@ export default function App() {
 
   if (!authReady) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F6F9F7] dark:bg-[#09110E]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F4F6F5] dark:bg-[#08100D]">
         <MilkKhataLogo size={56} className="animate-pulse" />
       </div>
     );
@@ -695,6 +702,7 @@ export default function App() {
         onGoogleSignIn={handleGoogleSignIn}
         busy={signInBusy}
         error={signInError}
+        unauthorizedHost={unauthorizedHost}
         firebaseReady={firebaseConnected}
         isOnline={isOnline}
       />
@@ -985,12 +993,14 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F9F7] dark:bg-[#09110E] text-[#111D18] dark:text-[#ECF3EF] flex">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#0D1713]">
-        <div className="h-16 px-5 flex items-center gap-3 border-b border-[#E9EFEA] dark:border-[#182821]">
-          <MilkKhataLogo size={34} />
-          <span className="text-lg font-bold tracking-tight whitespace-nowrap">{t.appName}</span>
+    <div className="min-h-screen bg-[#F4F6F5] dark:bg-[#08100D] text-[#0E1B16] dark:text-[#EDF4F0] flex">
+      {/* Signature Deep Pine Desktop Sidebar */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 bg-[#08382B] text-white">
+        <div className="h-16 px-5 flex items-center gap-3 border-b border-white/10">
+          <MilkKhataLogo size={36} className="rounded-xl ring-1 ring-white/20" />
+          <span className="font-display text-lg font-bold tracking-tight text-white whitespace-nowrap">
+            {t.appName}
+          </span>
         </div>
 
         <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
@@ -1004,8 +1014,8 @@ export default function App() {
                 onClick={() => setScreen(item.id)}
                 className={`w-full min-h-[44px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium transition-colors cursor-pointer whitespace-nowrap ${
                   active
-                    ? 'bg-[#E9F4EF] dark:bg-[#143025] text-[#0B5E42] dark:text-[#34D399]'
-                    : 'text-[#4F6359] dark:text-[#9BB0A5] hover:bg-[#F3F7F5] dark:hover:bg-[#12201A]'
+                    ? 'bg-white/15 text-white'
+                    : 'text-emerald-100/75 hover:bg-white/8 hover:text-white'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -1015,16 +1025,20 @@ export default function App() {
           })}
         </nav>
 
-        <div className="p-4 border-t border-[#E9EFEA] dark:border-[#182821] space-y-3">
+        <div className="p-4 border-t border-white/10">
           <button
             type="button"
             onClick={() => setScreen('profile')}
-            className="w-full flex items-center gap-3 text-left cursor-pointer"
+            className="w-full flex items-center gap-3 text-left cursor-pointer group"
           >
-            <UserAvatar photoUrl={profile.photoUrl} name={profile.name} size={36} />
+            <div className="rounded-full ring-1 ring-white/25 shrink-0">
+              <UserAvatar photoUrl={profile.photoUrl} name={profile.name} size={36} />
+            </div>
             <div className="min-w-0">
-              <p className="text-sm font-semibold truncate">{profile.name}</p>
-              <p className="text-xs text-[#5E7368] dark:text-[#869E92] truncate">{t.studio}</p>
+              <p className="text-sm font-semibold text-white truncate group-hover:text-emerald-200 transition-colors">
+                {profile.name}
+              </p>
+              <p className="text-xs text-emerald-100/65 truncate">{t.studio}</p>
             </div>
           </button>
         </div>
@@ -1033,21 +1047,21 @@ export default function App() {
       {/* Main Content Area */}
       <div className="flex-1 lg:pl-64 flex flex-col min-h-screen">
         {/* Compact Top Bar */}
-        <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 bg-white/95 dark:bg-[#0D1713]/95 backdrop-blur-md border-b border-[#E0E8E3] dark:border-[#1C2F27] flex items-center justify-between gap-4 pt-safe">
+        <header className="sticky top-0 z-30 h-14 px-4 sm:px-6 bg-white/95 dark:bg-[#0C1712]/95 backdrop-blur-md border-b border-[#DCE3DF] dark:border-[#1B2D26] flex items-center justify-between gap-4 pt-safe">
           <div className="flex items-center gap-3 lg:hidden">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open menu"
-              className="min-w-[40px] min-h-[40px] -ml-2 rounded-lg flex items-center justify-center text-[#111D18] dark:text-[#ECF3EF] cursor-pointer"
+              className="min-w-[40px] min-h-[40px] -ml-2 rounded-lg flex items-center justify-center text-[#0E1B16] dark:text-[#EDF4F0] cursor-pointer"
             >
               <Menu className="w-5 h-5" />
             </button>
-            <MilkKhataLogo size={28} />
-            <span className="text-base font-bold whitespace-nowrap">{t.appName}</span>
+            <MilkKhataLogo size={28} className="rounded-lg" />
+            <span className="font-display text-base font-bold whitespace-nowrap">{t.appName}</span>
           </div>
 
-          <div className="hidden lg:block text-sm font-medium text-[#546A5F] dark:text-[#92A89C] whitespace-nowrap">
+          <div className="hidden lg:block font-display text-base font-semibold text-[#0E1B16] dark:text-[#EDF4F0] whitespace-nowrap">
             {navItems.find((n) => isNavActive(n.id))?.label || t.appName}
           </div>
 
@@ -1056,7 +1070,7 @@ export default function App() {
               type="button"
               onClick={() => updatePref({ theme: theme === 'light' ? 'dark' : 'light' })}
               aria-label="Toggle theme"
-              className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-[#4F6359] dark:text-[#9BB0A5] hover:bg-[#F2F6F4] dark:hover:bg-[#162720] cursor-pointer"
+              className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-[#4F6359] dark:text-[#9BB0A5] hover:bg-[#EFF3F1] dark:hover:bg-[#14241D] cursor-pointer"
             >
               {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
             </button>
@@ -1066,7 +1080,7 @@ export default function App() {
                 setTxContext({ mode: 'personal', editingTx: null, returnTo: screen });
                 setScreen('add-transaction');
               }}
-              className="hidden sm:inline-flex min-h-[38px] px-3.5 rounded-lg bg-[#0B5E42] hover:bg-[#084732] text-white text-xs font-semibold items-center gap-1.5 cursor-pointer whitespace-nowrap"
+              className="hidden sm:inline-flex min-h-[38px] px-4 rounded-lg bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-xs font-semibold items-center gap-1.5 cursor-pointer whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
               {t.navAddEntry}
@@ -1088,12 +1102,48 @@ export default function App() {
         </main>
       </div>
 
-      {/* Mobile Bottom Tab Bar (Compact 56px to stay well under 15% cap) */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white/95 dark:bg-[#0D1713]/95 backdrop-blur-md border-t border-[#E0E8E3] dark:border-[#1C2F27] grid grid-cols-4 items-center pb-safe">
+      {/* Mobile Bottom Tab Bar (56px compact thumb zone with central quick-add trigger) */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 h-14 bg-white/95 dark:bg-[#0C1712]/95 backdrop-blur-md border-t border-[#DCE3DF] dark:border-[#1B2D26] grid grid-cols-5 items-center pb-safe">
         {(
           [
             ['dashboard', t.navDashboard, Home],
             ['personal-accounts', t.navPersonal, Wallet],
+          ] as const
+        ).map(([id, label, Icon]) => {
+          const active = isNavActive(id);
+          return (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setScreen(id)}
+              className={`h-full flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
+                active
+                  ? 'text-[#0A4D3C] dark:text-[#34D399]'
+                  : 'text-[#5A7065] dark:text-[#8CA397]'
+              }`}
+            >
+              <Icon className="w-5 h-5" />
+              <span className="text-[10px] font-medium whitespace-nowrap">{label}</span>
+            </button>
+          );
+        })}
+
+        <div className="flex items-center justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              setTxContext({ mode: 'personal', editingTx: null, returnTo: screen });
+              setScreen('add-transaction');
+            }}
+            aria-label={t.navAddEntry}
+            className="w-10 h-10 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+          >
+            <Plus className="w-5 h-5" />
+          </button>
+        </div>
+
+        {(
+          [
             ['my-groups', t.navGroups, Users],
             ['reports', t.navReports, BarChart3],
           ] as const
@@ -1106,7 +1156,7 @@ export default function App() {
               onClick={() => setScreen(id)}
               className={`h-full flex flex-col items-center justify-center gap-0.5 cursor-pointer ${
                 active
-                  ? 'text-[#0B5E42] dark:text-[#34D399]'
+                  ? 'text-[#0A4D3C] dark:text-[#34D399]'
                   : 'text-[#5A7065] dark:text-[#8CA397]'
               }`}
             >
@@ -1124,17 +1174,17 @@ export default function App() {
             className="fixed inset-0 bg-black/45"
             onClick={() => setMobileMenuOpen(false)}
           />
-          <div className="relative z-10 w-72 max-w-[82vw] bg-white dark:bg-[#0D1713] h-full flex flex-col border-r border-[#E0E8E3] dark:border-[#1C2F27]">
-            <div className="h-14 px-4 flex items-center justify-between border-b border-[#E9EFEA] dark:border-[#182821]">
+          <div className="relative z-10 w-72 max-w-[82vw] bg-[#08382B] text-white h-full flex flex-col">
+            <div className="h-14 px-4 flex items-center justify-between border-b border-white/10">
               <div className="flex items-center gap-2.5">
-                <MilkKhataLogo size={30} />
-                <span className="text-base font-bold">{t.appName}</span>
+                <MilkKhataLogo size={30} className="rounded-lg ring-1 ring-white/20" />
+                <span className="font-display text-base font-bold">{t.appName}</span>
               </div>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close menu"
-                className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center cursor-pointer"
+                className="min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center text-emerald-100 hover:bg-white/10 cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1153,8 +1203,8 @@ export default function App() {
                     }}
                     className={`w-full min-h-[46px] px-3.5 rounded-xl flex items-center gap-3 text-sm font-medium cursor-pointer ${
                       active
-                        ? 'bg-[#E9F4EF] dark:bg-[#143025] text-[#0B5E42] dark:text-[#34D399]'
-                        : 'text-[#4F6359] dark:text-[#9BB0A5]'
+                        ? 'bg-white/15 text-white'
+                        : 'text-emerald-100/75 hover:bg-white/8 hover:text-white'
                     }`}
                   >
                     <Icon className="w-4 h-4" />
@@ -1175,8 +1225,8 @@ export default function App() {
             toast.tone === 'error'
               ? 'bg-[#B42318]'
               : toast.tone === 'success'
-                ? 'bg-[#0B5E42]'
-                : 'bg-[#1D2B25]'
+                ? 'bg-[#0A4D3C]'
+                : 'bg-[#172822]'
           }`}
         >
           {toast.msg}

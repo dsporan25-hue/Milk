@@ -119,15 +119,15 @@ export function PersonalAccountsView({
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#111D18] dark:text-[#ECF3EF]">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#0E1B16] dark:text-[#EDF4F0]">
             {t.personalAccounting}
           </h1>
-          <p className="mt-1 text-sm text-[#546A5F] dark:text-[#92A89C]">{t.privateNote}</p>
+          <p className="mt-1 text-sm text-[#5A7065] dark:text-[#8CA397]">{t.privateNote}</p>
         </div>
         <button
           type="button"
           onClick={openAdd}
-          className="min-h-[44px] px-5 rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
+          className="min-h-[44px] px-5 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0"
         >
           <UserPlus className="w-4 h-4" />
           {t.addCustomer}
@@ -136,20 +136,20 @@ export function PersonalAccountsView({
 
       {/* Search */}
       <div className="relative">
-        <Search className="w-4 h-4 text-[#6B8075] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        <Search className="w-4 h-4 text-[#5A7065] dark:text-[#8CA397] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
         <input
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t.searchCustomers}
-          className="w-full min-h-[46px] pl-11 pr-4 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-white dark:bg-[#101C17] text-sm text-[#111D18] dark:text-[#ECF3EF] placeholder:text-[#7A8F84] focus:outline-none focus:ring-2 focus:ring-[#0B5E42]/30 focus:border-[#0B5E42]"
+          className="w-full min-h-[46px] pl-11 pr-4 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] text-sm text-[#0E1B16] dark:text-[#EDF4F0] placeholder:text-[#7A8F84] focus:outline-none focus:ring-2 focus:ring-[#0A4D3C]/20 focus:border-[#0A4D3C]"
         />
       </div>
 
       {/* Customer List */}
       {filtered.length === 0 ? (
-        <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] px-6 py-14 text-center">
-          <p className="text-base font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+        <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] px-6 py-14 text-center">
+          <p className="font-display text-lg font-semibold text-[#0E1B16] dark:text-[#EDF4F0]">
             {t.noCustomersTitle}
           </p>
           <p className="mt-1.5 text-sm text-[#5A7065] dark:text-[#8CA397] max-w-md mx-auto">
@@ -158,46 +158,52 @@ export function PersonalAccountsView({
           <button
             type="button"
             onClick={openAdd}
-            className="mt-5 min-h-[44px] px-5 rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
+            className="mt-5 min-h-[44px] px-5 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             {t.addCustomer}
           </button>
         </div>
       ) : (
-        <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] divide-y divide-[#E9EFEA] dark:divide-[#182821]">
+        <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] divide-y divide-[#E6ECE9] dark:divide-[#182922] overflow-hidden">
           {filtered.map((acc) => {
             const accTxs = txByAccount.get(acc.accountId) || [];
             const totals = computeTotals(accTxs);
+            const initial = (acc.customerName.trim()[0] || '?').toUpperCase();
             return (
               <div
                 key={acc.accountId}
-                className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#F7FAF8] dark:hover:bg-[#13221C] transition-colors"
+                className="px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#F7FAF8] dark:hover:bg-[#12211B] transition-colors"
               >
                 <button
                   type="button"
                   onClick={() => onOpenCustomer(acc.accountId)}
-                  className="flex-1 min-w-0 text-left cursor-pointer"
+                  className="flex-1 min-w-0 flex items-center gap-3.5 text-left cursor-pointer"
                 >
-                  <p className="text-base font-semibold text-[#111D18] dark:text-[#ECF3EF] truncate">
-                    {acc.customerName}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[#5E7368] dark:text-[#869E92] truncate">
-                    {acc.phone || (isBn ? 'ফোন নম্বর নেই' : 'No phone')}
-                    {' · '}
-                    {isBn ? `${accTxs.length}টি এন্ট্রি` : `${accTxs.length} entries`}
-                    {acc.defaultRate ? ` · ${formatMoney(acc.defaultRate, currency)}/L` : ''}
-                    {acc.syncState === 'pending' ? ` · ${t.pending}` : ''}
-                  </p>
+                  <div className="w-10 h-10 rounded-xl bg-[#EDF4F0] dark:bg-[#142C22] text-[#0A4D3C] dark:text-[#34D399] font-display font-bold text-sm flex items-center justify-center shrink-0">
+                    {initial}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-base font-semibold text-[#0E1B16] dark:text-[#EDF4F0] truncate">
+                      {acc.customerName}
+                    </p>
+                    <p className="mt-0.5 text-xs text-[#5E7368] dark:text-[#869E92] truncate">
+                      {acc.phone || (isBn ? 'ফোন নম্বর নেই' : 'No phone')}
+                      {' · '}
+                      {isBn ? `${accTxs.length}টি এন্ট্রি` : `${accTxs.length} entries`}
+                      {acc.defaultRate ? ` · ${formatMoney(acc.defaultRate, currency)}/L` : ''}
+                      {acc.syncState === 'pending' ? ` · ${t.pending}` : ''}
+                    </p>
+                  </div>
                 </button>
 
-                <div className="flex items-center gap-3 shrink-0">
-                  <div className="text-right hidden sm:block">
-                    <p className="text-sm font-semibold font-mono tabular-nums text-[#0B6B47] dark:text-[#34D399]">
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="text-right hidden sm:block mr-1">
+                    <p className="text-sm font-semibold font-mono tabular-nums text-[#0A5A42] dark:text-[#34D399]">
                       {formatMoney(totals.income + totals.received - totals.expense, currency)}
                     </p>
                     {totals.outstanding > 0 && (
-                      <p className="text-xs font-mono tabular-nums text-[#A14D08] dark:text-[#FBBF24]">
+                      <p className="text-xs font-mono tabular-nums text-[#A15E07] dark:text-[#FBBF24]">
                         {isBn ? 'বাকি ' : 'Due '}
                         {formatMoney(totals.outstanding, currency)}
                       </p>
@@ -241,22 +247,22 @@ export function PersonalAccountsView({
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-6">
+          <div className="w-full max-w-md rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] p-6">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-semibold text-[#111D18] dark:text-[#ECF3EF]">
+              <h2 className="font-display text-lg font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
                 {editing ? t.editCustomer : t.addCustomer}
               </h2>
               <button
                 type="button"
                 onClick={() => setModalOpen(false)}
-                className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#546A5F] hover:bg-[#F2F6F4] dark:hover:bg-[#162720] cursor-pointer"
+                className="min-w-[36px] min-h-[36px] rounded-lg flex items-center justify-center text-[#5A7065] hover:bg-[#EDF4F0] dark:hover:bg-[#14261E] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">
+                <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
                   {t.customerName} *
                 </label>
                 <input
@@ -265,12 +271,12 @@ export function PersonalAccountsView({
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                   placeholder={isBn ? 'যেমন: রহিম ডেইরি' : 'e.g. Rahim Dairy'}
-                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm text-[#111D18] dark:text-[#ECF3EF] focus:outline-none focus:border-[#0B5E42]"
+                  className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
                 />
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">
+                  <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
                     {t.phone}
                   </label>
                   <input
@@ -278,11 +284,11 @@ export function PersonalAccountsView({
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="017XXXXXXXX"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm text-[#111D18] dark:text-[#ECF3EF] focus:outline-none focus:border-[#0B5E42]"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">
+                  <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
                     {t.defaultRate}
                   </label>
                   <input
@@ -292,19 +298,19 @@ export function PersonalAccountsView({
                     value={defaultRate}
                     onChange={(e) => setDefaultRate(e.target.value)}
                     placeholder="80"
-                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm font-mono text-[#111D18] dark:text-[#ECF3EF] focus:outline-none focus:border-[#0B5E42]"
+                    className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm font-mono text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">
+                <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
                   {t.note}
                 </label>
                 <textarea
                   rows={2}
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm text-[#111D18] dark:text-[#ECF3EF] focus:outline-none focus:border-[#0B5E42]"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
                 />
               </div>
               {formError && <p className="text-xs text-[#B42318] dark:text-[#F87171]">{formError}</p>}
@@ -312,14 +318,14 @@ export function PersonalAccountsView({
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="min-h-[44px] px-4 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] text-sm font-medium text-[#111D18] dark:text-[#ECF3EF] cursor-pointer"
+                  className="min-h-[44px] px-4 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] text-sm font-medium text-[#0E1B16] dark:text-[#EDF4F0] cursor-pointer"
                 >
                   {t.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={busy}
-                  className="min-h-[44px] px-5 rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
+                  className="min-h-[44px] px-5 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
                 >
                   {busy ? '...' : t.save}
                 </button>

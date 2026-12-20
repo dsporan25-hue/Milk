@@ -76,6 +76,8 @@ let authInstance: Auth | null = null;
 let dbInstance: Firestore | null = null;
 let initError: string | null = null;
 
+let persistencePromise: Promise<void> = Promise.resolve();
+
 try {
   if (!firebaseConfig?.apiKey || !firebaseConfig?.projectId || !firebaseConfig?.firestoreDatabaseId) {
     initError = 'Firebase configuration is missing or incomplete.';
@@ -83,7 +85,7 @@ try {
     app = initializeApp(firebaseConfig);
     dbInstance = getFirestore(app, firebaseConfig.firestoreDatabaseId);
     authInstance = getAuth(app);
-    setPersistence(authInstance, browserLocalPersistence).catch(() => {
+    persistencePromise = setPersistence(authInstance, browserLocalPersistence).catch(() => {
       // Non-fatal fallback in restricted WebViews
     });
   }
@@ -97,7 +99,31 @@ export const auth = authInstance;
 export const FIREBASE_CONFIGURED = Boolean(app && dbInstance && authInstance);
 export const FIREBASE_INIT_ERROR = initError;
 export const FIREBASE_PROJECT_ID = firebaseConfig?.projectId || '';
+export const FIREBASE_AUTH_DOMAIN = firebaseConfig?.authDomain || '';
 export const FIREBASE_DATABASE_ID = firebaseConfig?.firestoreDatabaseId || '';
+
+export function getRuntimeOriginInfo(): {
+  hostname: string;
+  origin: string;
+  isAndroidWebView: boolean;
+} {
+  if (typeof window === 'undefined') {
+    return { hostname: '', origin: '', isAndroidWebView: false };
+  }
+  return {
+    hostname: window.location.hostname || '',
+    origin: window.location.origin || '',
+    isAndroidWebView: Boolean(
+      (window as unknown as { MilkKhataBridge?: unknown }).MilkKhataBridge ||
+        window.location.hostname === 'appassets.androidplatform.net'
+    ),
+  };
+}
+
+export function isUnauthorizedDomainError(error: unknown): boolean {
+  const raw = error instanceof Error ? error.message : String(error);
+  return raw.includes('unauthorized-domain');
+}
 
 const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
@@ -146,11 +172,31 @@ export function formatAuthError(error: unknown, lang: LanguageCode): string {
       : 'Network error. Please check your internet connection and try again.';
   }
   if (raw.includes('unauthorized-domain')) {
-    const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
-    const hostNote = currentHost ? ` (${currentHost})` : '';
+    const { hostname } = getRuntimeOriginInfo();
+    const hostNote = hostname ? ` (${hostname})` : '';
     return isBn
-      ? `এই ডোমেইনটি${hostNote} Firebase Console → Authentication → Authorized domains-এ অনুমোদিত নয়।`
-      : `This domain${hostNote} is not authorized in Firebase Console → Authentication → Authorized domains.`;
+      ? `এই ডোমেইনটি${hostNote} Firebase Console → Authentication → Settings → Authorized domains-এ অনুমোদিত নয়।`
+      : `This domain${hostNote} is not authorized in Firebase Console → Authentication → Settings → Authorized domains.`;
+  }
+  if (raw.includes('operation-not-allowed')) {
+    return isBn
+      ? 'Firebase Console → Authentication → Sign-in method-এ Google প্রোভাইডার চালু নেই।'
+      : 'Google Sign-In provider is not enabled in Firebase Console → Authentication → Sign-in method.';
+  }
+  if (raw.includes('configuration-not-found')) {
+    return isBn
+      ? 'এই Firebase প্রজেক্টে Authentication এখনো চালু করা হয়নি।'
+      : 'Firebase Authentication is not initialized yet for this project.';
+  }
+  if (raw.includes('app-not-authorized') || raw.includes('invalid-api-key')) {
+    return isBn
+      ? 'Firebase API কনফিগারেশন অনুমোদিত নয়। প্রজেক্ট সেটিংস যাচাই করুন।'
+      : 'Firebase API configuration is not authorized for this app. Verify project settings.';
+  }
+  if (raw.includes('disallowed_useragent')) {
+    return isBn
+      ? 'Google নিরাপত্তার কারণে এই পুরনো WebView-এ লগইন ব্লক করেছে। Chrome ব্রাউজার অথবা নতুন APK ব্যবহার করুন।'
+      : 'Google blocked sign-in inside this embedded WebView (disallowed_useragent). Please open in Chrome or install the latest APK.';
   }
   if (raw.includes('operation-not-supported-in-this-environment')) {
     return isBn
@@ -160,7 +206,7 @@ export function formatAuthError(error: unknown, lang: LanguageCode): string {
   if (raw.includes('cancelled-popup-request')) {
     return isBn ? 'আগের চেষ্টা বাতিল হয়েছে। আবার ক্লিক করুন।' : 'Previous sign-in attempt was cancelled. Try again.';
   }
-  return isBn ? `সাইন-ইন সমস্যা: ${raw.slice(0, 120)}` : `Sign-in failed: ${raw.slice(0, 120)}`;
+  return isBn ? `সাইন-ইন সমস্যা: ${raw.slice(0, 140)}` : `Sign-in failed: ${raw.slice(0, 140)}`;
 }
 
 // Mandatory startup connectivity check
@@ -190,6 +236,7 @@ export async function signInWithGoogle(): Promise<User> {
   if (!auth) {
     throw new Error(FIREBASE_INIT_ERROR || 'Firebase Authentication is not configured.');
   }
+  await persistencePromise;
   const result = await signInWithPopup(auth, googleProvider);
   return result.user;
 }

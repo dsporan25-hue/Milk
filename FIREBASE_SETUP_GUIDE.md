@@ -9,11 +9,16 @@ The web app loads Firebase config from `firebase-applet-config.json`. Security r
 
 ## 2. Authentication (Google Sign-In)
 
-1. Open **Firebase Console → Authentication → Sign-in method**.
-2. Enable **Google** provider and choose a support email.
-3. Under **Authentication → Settings → Authorized domains**, add:
-   - Your deployed web domain
-   - Note: the updated Android APK serves bundled assets from `modified-slice-t83b3.firebaseapp.com` (already authorized by default, with `/__/auth/*` routed to Firebase's servers). Only add `appassets.androidplatform.net` if you still use an older APK build.
+1. Open **Firebase Console → Authentication → Sign-in method** (`modified-slice-t83b3`).
+2. Confirm **Google** provider is enabled with a support email.
+3. Under **Authentication → Settings → Authorized domains**:
+   - Already authorized for this project:
+     - `modified-slice-t83b3.firebaseapp.com` (also used by the updated Android APK)
+     - `modified-slice-t83b3.web.app`
+     - `ais-dev-jfmyn7e7ivmwnxt3jko7vr-49134668239.asia-east1.run.app`
+     - `ais-pre-jfmyn7e7ivmwnxt3jko7vr-49134668239.asia-east1.run.app`
+     - `ais-mob-jfmyn7e7ivmwnxt3jko7vr-49134668239.asia-east1.run.app`
+   - **Not currently authorized**: `appassets.androidplatform.net` (only needed if you keep running an older APK build). Rebuild the APK from GitHub Actions so it serves from `modified-slice-t83b3.firebaseapp.com`, OR manually add `appassets.androidplatform.net` in Firebase Console.
 4. Do **not** enable Email/Password registration — Milk Khata uses direct Google Gmail Sign-In only.
 
 ## 3. Firestore Rules & Indexes

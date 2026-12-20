@@ -50,20 +50,20 @@ export function JoinGroupView({ lang, onBack, onJoined, onOpenGroup }: JoinGroup
 
   if (joinedGroup) {
     return (
-      <div className="max-w-lg mx-auto rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-8 text-center">
-        <div className="w-12 h-12 rounded-full bg-[#E8F5EF] dark:bg-[#133326] text-[#0B5E42] dark:text-[#34D399] flex items-center justify-center mx-auto">
+      <div className="max-w-lg mx-auto rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] p-8 text-center">
+        <div className="w-12 h-12 rounded-2xl bg-[#EAF3EF] dark:bg-[#142B22] text-[#0A4D3C] dark:text-[#34D399] flex items-center justify-center mx-auto">
           <Check className="w-6 h-6" />
         </div>
-        <h1 className="mt-4 text-2xl font-bold text-[#111D18] dark:text-[#ECF3EF]">
+        <h1 className="mt-4 font-display text-2xl font-bold text-[#0E1B16] dark:text-[#EDF4F0]">
           {isBn ? 'গ্রুপে যোগদান সফল হয়েছে' : 'Joined Successfully'}
         </h1>
-        <p className="mt-2 text-sm text-[#546A5F] dark:text-[#92A89C]">
+        <p className="mt-2 text-sm text-[#5A7065] dark:text-[#8CA397]">
           {joinedGroup.groupName} ({joinedGroup.groupId})
         </p>
         <button
           type="button"
           onClick={() => onOpenGroup(joinedGroup)}
-          className="mt-6 w-full min-h-[46px] rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white text-sm font-semibold cursor-pointer"
+          className="mt-6 w-full min-h-[46px] rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold transition-colors cursor-pointer"
         >
           {isBn ? 'গ্রুপ ড্যাশবোর্ড খুলুন' : 'Open Group Dashboard'}
         </button>
@@ -73,18 +73,20 @@ export function JoinGroupView({ lang, onBack, onJoined, onOpenGroup }: JoinGroup
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3.5">
         <button
           type="button"
           onClick={onBack}
           aria-label="Back"
-          className="min-w-[44px] min-h-[44px] rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-white dark:bg-[#101C17] flex items-center justify-center text-[#111D18] dark:text-[#ECF3EF] cursor-pointer"
+          className="min-w-[44px] min-h-[44px] rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] flex items-center justify-center text-[#0E1B16] dark:text-[#EDF4F0] hover:bg-[#EDF4F0] dark:hover:bg-[#14261E] cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
         <div>
-          <h1 className="text-2xl font-bold text-[#111D18] dark:text-[#ECF3EF]">{t.joinGroup}</h1>
-          <p className="text-xs text-[#546A5F] dark:text-[#92A89C]">
+          <h1 className="font-display text-2xl font-bold tracking-tight text-[#0E1B16] dark:text-[#EDF4F0]">
+            {t.joinGroup}
+          </h1>
+          <p className="text-xs text-[#5A7065] dark:text-[#8CA397]">
             {isBn
               ? 'অ্যাডমিনের দেওয়া গ্রুপ আইডি ও পাসওয়ার্ড দিয়ে যুক্ত হন।'
               : 'Enter the Group ID and password provided by your group administrator.'}
@@ -94,59 +96,61 @@ export function JoinGroupView({ lang, onBack, onJoined, onOpenGroup }: JoinGroup
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-6 space-y-4"
+        className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] overflow-hidden"
       >
-        <div>
-          <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">
-            {t.groupId} *
-          </label>
-          <input
-            type="text"
-            required
-            value={groupId}
-            onChange={(e) => setGroupId(e.target.value.toUpperCase())}
-            placeholder="MK-7X4K2P"
-            className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm font-mono uppercase tracking-wider text-[#111D18] dark:text-[#ECF3EF] focus:outline-none focus:border-[#0B5E42]"
-          />
+        <div className="p-6 space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
+              {t.groupId} *
+            </label>
+            <input
+              type="text"
+              required
+              value={groupId}
+              onChange={(e) => setGroupId(e.target.value.toUpperCase())}
+              placeholder="MK-7X4K2P"
+              className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm font-mono uppercase tracking-wider text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
+              {t.groupPassword} *
+            </label>
+            <input
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder={isBn ? 'গ্রুপ পাসওয়ার্ড লিখুন' : 'Enter group password'}
+              className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
+            />
+          </div>
+
+          <div className="flex items-start gap-2.5 text-xs text-[#5A7065] dark:text-[#8CA397] pt-1">
+            <ShieldCheck className="w-4 h-4 text-[#0A4D3C] dark:text-[#34D399] mt-0.5 shrink-0" />
+            <span>
+              {isBn
+                ? 'যোগ দিলেও আপনার ব্যক্তিগত হিসাব সবসময় সম্পূর্ণ গোপন থাকবে।'
+                : 'Credentials are verified on the server. Your personal ledger stays private even after joining.'}
+            </span>
+          </div>
+
+          {error && <p role="alert" className="text-sm text-[#B42318] dark:text-[#F87171]">{error}</p>}
         </div>
 
-        <div>
-          <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">
-            {t.groupPassword} *
-          </label>
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder={isBn ? 'গ্রুপ পাসওয়ার্ড লিখুন' : 'Enter group password'}
-            className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm text-[#111D18] dark:text-[#ECF3EF] focus:outline-none focus:border-[#0B5E42]"
-          />
-        </div>
-
-        <div className="flex items-start gap-2.5 text-xs text-[#546A5F] dark:text-[#92A89C] pt-1">
-          <ShieldCheck className="w-4 h-4 text-[#0B5E42] dark:text-[#34D399] mt-0.5 shrink-0" />
-          <span>
-            {isBn
-              ? 'যোগ দিলেও আপনার ব্যক্তিগত হিসাব সবসময় সম্পূর্ণ গোপন থাকবে।'
-              : 'Credentials are verified on the server. Your personal ledger stays private even after joining.'}
-          </span>
-        </div>
-
-        {error && <p role="alert" className="text-sm text-[#B42318] dark:text-[#F87171]">{error}</p>}
-
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="px-6 py-4 border-t border-[#E6ECE9] dark:border-[#182922] bg-[#F8FAF9] dark:bg-[#0B1511] flex items-center justify-end gap-3">
           <button
             type="button"
             onClick={onBack}
-            className="min-h-[44px] px-5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] text-sm font-medium text-[#111D18] dark:text-[#ECF3EF] cursor-pointer"
+            className="min-h-[44px] px-5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] text-sm font-medium text-[#0E1B16] dark:text-[#EDF4F0] cursor-pointer"
           >
             {t.cancel}
           </button>
           <button
             type="submit"
             disabled={busy}
-            className="min-h-[44px] px-6 rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
+            className="min-h-[44px] px-6 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
           >
             {busy ? '...' : t.joinGroup}
           </button>

@@ -41,48 +41,56 @@ export function ProfileView({
 
   return (
     <div className="max-w-xl mx-auto space-y-6">
-      <h1 className="text-2xl font-bold text-[#111D18] dark:text-[#ECF3EF]">{t.navProfile}</h1>
+      <h1 className="font-display text-2xl font-bold tracking-tight text-[#0E1B16] dark:text-[#EDF4F0]">
+        {t.navProfile}
+      </h1>
 
-      <div className="rounded-2xl border border-[#E0E8E3] dark:border-[#1C2F27] bg-white dark:bg-[#101C17] p-6">
-        <div className="flex items-center gap-4">
-          <UserAvatar photoUrl={profile.photoUrl} name={profile.name} size={68} />
-          <div className="min-w-0">
-            <h2 className="text-xl font-bold text-[#111D18] dark:text-[#ECF3EF] truncate">
-              {profile.name}
-            </h2>
-            <p className="text-sm text-[#546A5F] dark:text-[#92A89C] truncate">{profile.email}</p>
-            <p className="mt-1 text-xs font-mono text-[#6B8075] truncate">UID: {profile.uid}</p>
+      <div className="rounded-2xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-white dark:bg-[#0E1A15] overflow-hidden">
+        {/* Signature Deep Pine Profile Banner */}
+        <div className="bg-[#08382B] text-white p-6 ledger-grid-bg">
+          <div className="flex items-center gap-4">
+            <div className="rounded-full ring-2 ring-[#D99126]/60 p-0.5 shrink-0">
+              <UserAvatar photoUrl={profile.photoUrl} name={profile.name} size={64} />
+            </div>
+            <div className="min-w-0">
+              <h2 className="font-display text-xl font-bold text-white truncate">
+                {profile.name}
+              </h2>
+              <p className="text-sm text-[#B8D4C9] truncate">{profile.email}</p>
+              <p className="mt-1 text-xs font-mono text-[#7EA796] truncate">UID: {profile.uid}</p>
+            </div>
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-3 gap-3 pt-5 border-t border-[#E9EFEA] dark:border-[#182821] text-center">
-          <div>
-            <p className="text-xl font-bold font-mono tabular-nums text-[#111D18] dark:text-[#ECF3EF]">
+        {/* Hairline stats strip */}
+        <div className="grid grid-cols-3 divide-x divide-[#E6ECE9] dark:divide-[#182922] border-b border-[#E6ECE9] dark:border-[#182922] text-center">
+          <div className="py-4 px-2">
+            <p className="text-2xl font-bold font-mono tabular-nums text-[#0E1B16] dark:text-[#EDF4F0]">
               {accountCount}
             </p>
-            <p className="text-xs text-[#5E7368] dark:text-[#869E92]">
+            <p className="text-xs text-[#5A7065] dark:text-[#8CA397] mt-0.5">
               {isBn ? 'ক্রেতা' : 'Accounts'}
             </p>
           </div>
-          <div>
-            <p className="text-xl font-bold font-mono tabular-nums text-[#111D18] dark:text-[#ECF3EF]">
+          <div className="py-4 px-2">
+            <p className="text-2xl font-bold font-mono tabular-nums text-[#0E1B16] dark:text-[#EDF4F0]">
               {transactionCount}
             </p>
-            <p className="text-xs text-[#5E7368] dark:text-[#869E92]">
+            <p className="text-xs text-[#5A7065] dark:text-[#8CA397] mt-0.5">
               {isBn ? 'লেনদেন' : 'Entries'}
             </p>
           </div>
-          <div>
-            <p className="text-xl font-bold font-mono tabular-nums text-[#111D18] dark:text-[#ECF3EF]">
+          <div className="py-4 px-2">
+            <p className="text-2xl font-bold font-mono tabular-nums text-[#0E1B16] dark:text-[#EDF4F0]">
               {groupCount}
             </p>
-            <p className="text-xs text-[#5E7368] dark:text-[#869E92]">{t.myGroups}</p>
+            <p className="text-xs text-[#5A7065] dark:text-[#8CA397] mt-0.5">{t.myGroups}</p>
           </div>
         </div>
 
-        <form onSubmit={handleSave} className="mt-6 pt-5 border-t border-[#E9EFEA] dark:border-[#182821] space-y-4">
+        <form onSubmit={handleSave} className="p-6 space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#4F6359] dark:text-[#9BB0A5] mb-1.5">
+            <label className="block text-xs font-medium text-[#5A7065] dark:text-[#8CA397] mb-1.5">
               {isBn ? 'প্রদর্শিত নাম' : 'Display Name'}
             </label>
             <input
@@ -90,21 +98,21 @@ export function ProfileView({
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full min-h-[44px] px-3.5 rounded-xl border border-[#D4DFD9] dark:border-[#243B31] bg-transparent text-sm text-[#111D18] dark:text-[#ECF3EF]"
+              className="w-full min-h-[46px] px-3.5 rounded-xl border border-[#DCE3DF] dark:border-[#1B2D26] bg-transparent text-sm text-[#0E1B16] dark:text-[#EDF4F0] focus:outline-none focus:border-[#0A4D3C]"
             />
           </div>
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 pt-1">
             <button
               type="submit"
               disabled={busy}
-              className="min-h-[44px] px-5 rounded-xl bg-[#0B5E42] hover:bg-[#084732] text-white text-sm font-semibold cursor-pointer disabled:opacity-60"
+              className="min-h-[44px] px-5 rounded-xl bg-[#0A4D3C] hover:bg-[#073A2D] text-white text-sm font-semibold transition-colors cursor-pointer disabled:opacity-60"
             >
               {busy ? '...' : t.save}
             </button>
             <button
               type="button"
               onClick={onLogout}
-              className="min-h-[44px] px-4 rounded-xl border border-red-300 dark:border-red-900 text-[#B42318] dark:text-[#F87171] text-sm font-medium inline-flex items-center gap-2 cursor-pointer"
+              className="min-h-[44px] px-4 rounded-xl border border-red-300 dark:border-red-900/70 text-[#B42318] dark:text-[#F87171] hover:bg-red-50 dark:hover:bg-red-950/30 text-sm font-semibold inline-flex items-center gap-2 transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               {t.logout}

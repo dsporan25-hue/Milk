@@ -25,8 +25,8 @@ export default defineConfig(() => {
           short_name: 'Milk Khata',
           description:
             'Personal and group milk accounting app with Google Sign-In, Firebase sync, offline persistence, and Bengali/English support.',
-          theme_color: '#0B5E42',
-          background_color: '#063727',
+          theme_color: '#0A4D3C',
+          background_color: '#062B22',
           display: 'standalone',
           orientation: 'portrait',
           categories: ['finance', 'business', 'productivity'],
