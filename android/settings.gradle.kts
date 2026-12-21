@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MilkKhata"
+rootProject.name = "PoranGolpoAI"
 include(":app")

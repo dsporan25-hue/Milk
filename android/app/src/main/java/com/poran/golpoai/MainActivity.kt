@@ -1,16 +1,18 @@
-package com.poran.milkkhata
+package com.poran.golpoai
 
 import android.annotation.SuppressLint
 import android.annotation.TargetApi
 import android.app.Activity
-import android.app.Dialog
+import android.content.ContentValues
 import android.content.Intent
 import android.graphics.Color
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.os.Message
+import android.os.Environment
+import android.provider.MediaStore
+import android.util.Base64
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -18,7 +20,6 @@ import android.view.WindowInsets
 import android.webkit.CookieManager
 import android.webkit.JavascriptInterface
 import android.webkit.RenderProcessGoneDetail
-import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
@@ -29,25 +30,23 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import java.io.ByteArrayInputStream
-import java.util.Locale
+import java.io.File
+import java.io.FileOutputStream
 
 /**
- * Pure zero-AndroidX host activity for Milk Khata (com.poran.milkkhata).
- * Serves bundled assets over https://modified-slice-t83b3.firebaseapp.com/ (the project's
- * authorized Firebase authDomain) while routing /__/auth/ endpoints to Firebase's live servers.
+ * Pure zero-AndroidX host activity for PORAN GOLPO AI V1.0 (com.poran.golpoai).
+ * Serves bundled web assets over https://porangolpo.androidplatform.net/ so IndexedDB
+ * offline storage and Bengali Unicode fonts/rendering work reliably on Android 8-15.
  */
 class MainActivity : Activity() {
     companion object {
-        // Uses the project's Firebase authDomain (authorized by default in Firebase Authentication)
-        // while keeping /__/auth/* routed to Firebase's live servers for Google Sign-In.
-        private const val APP_HOST = "modified-slice-t83b3.firebaseapp.com"
+        private const val APP_HOST = "porangolpo.androidplatform.net"
         private const val START_URL = "https://$APP_HOST/index.html"
     }
 
     private var webView: WebView? = null
-    private var popupDialog: Dialog? = null
-    private var popupWebView: WebView? = null
     private var backCallback: Any? = null
 
     @TargetApi(Build.VERSION_CODES.TIRAMISU)
@@ -67,9 +66,56 @@ class MainActivity : Activity() {
         }
     }
 
-    inner class MilkKhataBridge {
+    inner class PoranGolpoBridge {
         @JavascriptInterface
         fun isAndroidApp(): Boolean = true
+
+        @JavascriptInterface
+        fun saveBase64File(base64Data: String, rawFileName: String, mimeType: String): Boolean {
+            return try {
+                val cleanName = MangaPageUtils.sanitizeFileName(rawFileName.substringBeforeLast('.'))
+                val ext = rawFileName.substringAfterLast('.', "pdf").lowercase()
+                    .takeIf { it in setOf("pdf", "png", "jpg", "json") } ?: "pdf"
+                val finalName = "$cleanName.$ext"
+                val bytes = Base64.decode(base64Data, Base64.DEFAULT)
+
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    val values = ContentValues().apply {
+                        put(MediaStore.Downloads.DISPLAY_NAME, finalName)
+                        put(MediaStore.Downloads.MIME_TYPE, mimeType)
+                        put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/PoranGolpoAI")
+                    }
+                    val uri = contentResolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
+                        ?: return false
+                    contentResolver.openOutputStream(uri)?.use { it.write(bytes) } ?: return false
+                } else {
+                    val dir = File(
+                        getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS),
+                        "PoranGolpoAI"
+                    )
+                    if (!dir.exists()) dir.mkdirs()
+                    FileOutputStream(File(dir, finalName)).use { it.write(bytes) }
+                }
+
+                runOnUiThread {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "সংরক্ষিত হয়েছে: Downloads/PoranGolpoAI/$finalName",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                true
+            } catch (err: Throwable) {
+                runOnUiThread {
+                    Toast.makeText(
+                        this@MainActivity,
+                        "ফাইল সংরক্ষণ ব্যর্থ: ${err.message ?: "অজানা ত্রুটি"}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
+                false
+            }
+        }
 
         @JavascriptInterface
         fun openExternalUrl(url: String) {
@@ -84,42 +130,23 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun resolveMimeAndEncoding(path: String): Pair<String, String?> {
-        val ext = path.substringAfterLast('.', "").lowercase(Locale.ROOT)
-        return when (ext) {
-            "html", "htm" -> "text/html" to "UTF-8"
-            "js", "mjs" -> "text/javascript" to "UTF-8"
-            "css" -> "text/css" to "UTF-8"
-            "json" -> "application/json" to "UTF-8"
-            "webmanifest" -> "application/manifest+json" to "UTF-8"
-            "svg" -> "image/svg+xml" to "UTF-8"
-            "png" -> "image/png" to null
-            "jpg", "jpeg" -> "image/jpeg" to null
-            "webp" -> "image/webp" to null
-            "ico" -> "image/x-icon" to null
-            "woff2" -> "font/woff2" to null
-            "woff" -> "font/woff" to null
-            else -> "application/octet-stream" to null
-        }
-    }
-
     private fun openBundledAsset(rawPath: String): WebResourceResponse {
         val clean = rawPath.removePrefix("/").substringBefore('?').substringBefore('#')
         if (clean.contains("..")) {
             return response("text/plain", "UTF-8", 403, "Forbidden", "Forbidden".toByteArray())
         }
         if (clean.startsWith("api/")) {
-            val msg = """{"error":"Offline APK mode — configure your deployed server URL or Firebase Cloud Functions."}"""
-            return response("application/json", "UTF-8", 404, "Not Found", msg.toByteArray())
+            val msg = """{"error":"স্বতন্ত্র APK মোডে AI ব্যবহার করতে Settings-এ আপনার হোস্ট করা ব্যাকএন্ড সার্ভার URL দিন।"}"""
+            return response("application/json", "UTF-8", 503, "Service Unavailable", msg.toByteArray())
         }
         val last = clean.substringAfterLast('/')
         val isSpa = clean.isEmpty() || !last.contains('.')
         val assetPath = if (isSpa) "www/index.html" else "www/$clean"
         return try {
             val stream = assets.open(assetPath)
-            val (mime, enc) = resolveMimeAndEncoding(assetPath)
-            val headers = mapOf("Cache-Control" to "no-cache")
-            WebResourceResponse(mime, enc, 200, "OK", headers, stream)
+            val mime = MangaPageUtils.resolveMimeType(assetPath)
+            val enc = if (mime.startsWith("text/") || mime == "application/json" || mime == "image/svg+xml" || mime == "application/manifest+json") "UTF-8" else null
+            WebResourceResponse(mime, enc, 200, "OK", mapOf("Cache-Control" to "no-cache"), stream)
         } catch (_: Exception) {
             response("text/plain", "UTF-8", 404, "Not Found", "Not found: $assetPath".toByteArray())
         }
@@ -136,28 +163,7 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun closePopup() {
-        try {
-            CookieManager.getInstance().flush()
-        } catch (_: Throwable) {
-        }
-        try {
-            popupWebView?.destroy()
-        } catch (_: Throwable) {
-        }
-        popupWebView = null
-        try {
-            popupDialog?.dismiss()
-        } catch (_: Throwable) {
-        }
-        popupDialog = null
-    }
-
     private fun handleBack(): Boolean {
-        if (popupDialog?.isShowing == true) {
-            if (popupWebView?.canGoBack() == true) popupWebView?.goBack() else closePopup()
-            return true
-        }
         val wv = webView
         if (wv != null && wv.canGoBack()) {
             wv.goBack()
@@ -172,28 +178,28 @@ class MainActivity : Activity() {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#F5F6FA"))
+            setBackgroundColor(Color.parseColor("#09090B"))
             setPadding(pad, pad, pad, pad)
             addView(TextView(this@MainActivity).apply {
-                text = "Milk Khata"
+                text = "PORAN GOLPO AI"
                 textSize = 24f
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.parseColor("#1B2A59"))
+                setTextColor(Color.parseColor("#EF4444"))
                 gravity = Gravity.CENTER
             })
             addView(TextView(this@MainActivity).apply {
                 text = message
                 textSize = 14f
-                setTextColor(Color.parseColor("#475372"))
+                setTextColor(Color.parseColor("#A1A1AA"))
                 gravity = Gravity.CENTER
                 setPadding(0, (14 * dp).toInt(), 0, (24 * dp).toInt())
             })
             addView(Button(this@MainActivity).apply {
                 text = "Retry"
-                setBackgroundColor(Color.parseColor("#1B2A59"))
+                setBackgroundColor(Color.parseColor("#EF4444"))
                 setTextColor(Color.WHITE)
                 setOnClickListener {
-                    MilkKhataApp.clearCrashTrace(this@MainActivity)
+                    PoranGolpoApp.clearCrashTrace(this@MainActivity)
                     recreate()
                 }
             })
@@ -205,7 +211,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val previousCrash = MilkKhataApp.readCrashTrace(this)
+        val previousCrash = PoranGolpoApp.readCrashTrace(this)
         if (!previousCrash.isNullOrBlank()) {
             startActivity(Intent(this, CrashActivity::class.java).apply {
                 putExtra(CrashActivity.EXTRA_TRACE, previousCrash)
@@ -215,7 +221,7 @@ class MainActivity : Activity() {
         }
 
         val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.parseColor("#F5F6FA"))
+            setBackgroundColor(Color.parseColor("#09090B"))
             layoutParams = ViewGroup.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
@@ -245,7 +251,7 @@ class MainActivity : Activity() {
 
         try {
             val wv = WebView(this).apply {
-                setBackgroundColor(Color.parseColor("#F5F6FA"))
+                setBackgroundColor(Color.parseColor("#09090B"))
                 overScrollMode = View.OVER_SCROLL_NEVER
                 layoutParams = FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
@@ -254,6 +260,7 @@ class MainActivity : Activity() {
                 settings.apply {
                     javaScriptEnabled = true
                     domStorageEnabled = true
+                    databaseEnabled = true
                     allowFileAccess = false
                     allowContentAccess = true
                     loadWithOverviewMode = true
@@ -261,16 +268,14 @@ class MainActivity : Activity() {
                     builtInZoomControls = false
                     displayZoomControls = false
                     cacheMode = WebSettings.LOAD_DEFAULT
-                    setSupportMultipleWindows(true)
-                    javaScriptCanOpenWindowsAutomatically = true
+                    mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 }
                 try {
                     CookieManager.getInstance().setAcceptCookie(true)
-                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
                 } catch (_: Throwable) {
                 }
 
-                addJavascriptInterface(MilkKhataBridge(), "MilkKhataBridge")
+                addJavascriptInterface(PoranGolpoBridge(), "PoranGolpoBridge")
 
                 webViewClient = object : WebViewClient() {
                     override fun shouldInterceptRequest(
@@ -279,7 +284,7 @@ class MainActivity : Activity() {
                     ): WebResourceResponse? {
                         val uri = request?.url ?: return null
                         val path = uri.path ?: "/"
-                        return if (uri.host == APP_HOST && !path.startsWith("/__/")) {
+                        return if (uri.host == APP_HOST) {
                             openBundledAsset(path)
                         } else {
                             super.shouldInterceptRequest(view, request)
@@ -292,15 +297,7 @@ class MainActivity : Activity() {
                     ): Boolean {
                         val url = request?.url ?: return false
                         val host = url.host ?: ""
-                        if (host == APP_HOST ||
-                            host.endsWith("firebaseapp.com") ||
-                            host.endsWith("googleapis.com") ||
-                            host.endsWith("google.com") ||
-                            host.endsWith("gstatic.com") ||
-                            host.endsWith("googleusercontent.com")
-                        ) {
-                            return false
-                        }
+                        if (host == APP_HOST) return false
                         return try {
                             startActivity(Intent(Intent.ACTION_VIEW, url))
                             true
@@ -315,13 +312,9 @@ class MainActivity : Activity() {
                         error: WebResourceError?
                     ) {
                         super.onReceivedError(view, request, error)
-                        val path = request?.url?.path ?: "/"
-                        if (request?.isForMainFrame == true &&
-                            request.url?.host == APP_HOST &&
-                            !path.startsWith("/__/")
-                        ) {
+                        if (request?.isForMainFrame == true && request.url?.host == APP_HOST) {
                             runOnUiThread {
-                                setContentView(buildFallbackView("Unable to load Milk Khata assets: ${error?.description}"))
+                                setContentView(buildFallbackView("Unable to load PORAN GOLPO AI assets: ${error?.description}"))
                             }
                         }
                     }
@@ -344,94 +337,13 @@ class MainActivity : Activity() {
                         return true
                     }
                 }
-
-                webChromeClient = object : WebChromeClient() {
-                    override fun onCreateWindow(
-                        view: WebView?,
-                        isDialog: Boolean,
-                        isUserGesture: Boolean,
-                        resultMsg: Message?
-                    ): Boolean {
-                        val transport = resultMsg?.obj as? WebView.WebViewTransport ?: return false
-                        return try {
-                            closePopup()
-                            val child = WebView(this@MainActivity).apply {
-                                settings.javaScriptEnabled = true
-                                settings.domStorageEnabled = true
-                                settings.javaScriptCanOpenWindowsAutomatically = true
-                                settings.setSupportMultipleWindows(false)
-                                try {
-                                    CookieManager.getInstance().setAcceptCookie(true)
-                                    CookieManager.getInstance().setAcceptThirdPartyCookies(this, true)
-                                } catch (_: Throwable) {
-                                }
-                                webViewClient = object : WebViewClient() {
-                                    override fun shouldOverrideUrlLoading(
-                                        v: WebView?,
-                                        req: WebResourceRequest?
-                                    ): Boolean {
-                                        val url = req?.url ?: return false
-                                        val host = url.host ?: ""
-                                        val path = url.path ?: "/"
-                                        // Allow Firebase Auth /__/auth/handler and Google OAuth pages to complete normally
-                                        if (host == APP_HOST && path.startsWith("/__/")) {
-                                            return false
-                                        }
-                                        if (host == APP_HOST) {
-                                            closePopup()
-                                            return true
-                                        }
-                                        return false
-                                    }
-
-                                    override fun onPageFinished(v: WebView?, url: String?) {
-                                        super.onPageFinished(v, url)
-                                        try {
-                                            CookieManager.getInstance().flush()
-                                        } catch (_: Throwable) {
-                                        }
-                                    }
-
-                                    override fun onRenderProcessGone(
-                                        v: WebView?,
-                                        detail: RenderProcessGoneDetail?
-                                    ): Boolean {
-                                        runOnUiThread { closePopup() }
-                                        return true
-                                    }
-                                }
-                                webChromeClient = object : WebChromeClient() {
-                                    override fun onCloseWindow(window: WebView?) {
-                                        runOnUiThread { closePopup() }
-                                    }
-                                }
-                            }
-                            val dialog = Dialog(
-                                this@MainActivity,
-                                android.R.style.Theme_DeviceDefault_Light_NoActionBar
-                            ).apply {
-                                setContentView(child)
-                                setOnCancelListener { closePopup() }
-                            }
-                            popupWebView = child
-                            popupDialog = dialog
-                            dialog.show()
-                            transport.webView = child
-                            resultMsg.sendToTarget()
-                            true
-                        } catch (_: Throwable) {
-                            closePopup()
-                            false
-                        }
-                    }
-                }
             }
             webView = wv
             root.addView(wv)
             setContentView(root)
             wv.loadUrl(START_URL)
         } catch (err: Throwable) {
-            setContentView(buildFallbackView("Android System WebView is required to launch Milk Khata.\n${err.message ?: ""}"))
+            setContentView(buildFallbackView("Android System WebView is required to launch PORAN GOLPO AI.\n${err.message ?: ""}"))
             return
         }
 
@@ -463,10 +375,6 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         try {
-            CookieManager.getInstance().flush()
-        } catch (_: Throwable) {
-        }
-        try {
             webView?.onPause()
         } catch (_: Throwable) {
         }
@@ -480,7 +388,6 @@ class MainActivity : Activity() {
             } catch (_: Throwable) {
             }
         }
-        closePopup()
         try {
             webView?.destroy()
         } catch (_: Throwable) {

@@ -2,33 +2,29 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --font-display: "Bricolage Grotesque", "Hind Siliguri", "Plus Jakarta Sans", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", "Hind Siliguri", system-ui, -apple-system, sans-serif;
-  --font-bengali: "Hind Siliguri", "Plus Jakarta Sans", sans-serif;
+  --font-display: "Barlow Condensed", "Hind Siliguri", system-ui, sans-serif;
+  --font-sans: "Hind Siliguri", system-ui, -apple-system, sans-serif;
+  --font-serif-bn: "Noto Serif Bengali", "Hind Siliguri", serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-brand: #1b2a59;
-  --color-brand-hover: #142147;
-  --color-brand-deep: #0b1b3c;
-  --color-brand-rail: #122142;
-  --color-brand-accent: #818cf8;
-  --color-accent-saffron: #f09a2e;
-  --color-accent-teal: #0d7a6e;
-  --color-surface-light: #ffffff;
-  --color-canvas-light: #f5f6fa;
-  --color-border-light: #dfe3ee;
-  --color-surface-dark: #12182d;
-  --color-canvas-dark: #0b0f1e;
-  --color-border-dark: #222b4a;
+  --color-obsidian: #09090b;
+  --color-surface: #111115;
+  --color-surface-elevated: #18181f;
+  --color-line: #27272f;
+  --color-neon-red: #ef4444;
+  --color-neon-red-bright: #ff3b3b;
+  --color-neon-red-deep: #dc2626;
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: dark;
 }
 
 html,
 body,
 #root {
   min-height: 100%;
+  background-color: #09090b;
+  color: #fafafa;
 }
 
 body {
@@ -36,12 +32,15 @@ body {
   overflow-x: hidden;
   overscroll-behavior-y: contain;
   -webkit-tap-highlight-color: transparent;
+  letter-spacing: 0.005em;
 }
 
-h1,
-h2,
 .font-display {
   font-family: var(--font-display);
+}
+
+.font-serif-bn {
+  font-family: var(--font-serif-bn);
 }
 
 button,
@@ -60,11 +59,19 @@ textarea {
   text-wrap: balance;
 }
 
-.ledger-grid-bg {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
-  background-size: 32px 32px;
+/* Subtle manga halftone paper background motif */
+.screentone-bg {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* Neon crimson button glow strictly reserved for primary CTAs */
+.red-cta-glow {
+  box-shadow: 0 0 24px rgba(239, 68, 68, 0.28), 0 1px 0 rgba(255, 255, 255, 0.14) inset;
+}
+
+.red-cta-glow:hover {
+  box-shadow: 0 0 32px rgba(239, 68, 68, 0.42), 0 1px 0 rgba(255, 255, 255, 0.18) inset;
 }
 
 .pt-safe {
@@ -85,12 +92,12 @@ textarea {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(27, 42, 89, 0.22);
+  background: rgba(239, 68, 68, 0.25);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(27, 42, 89, 0.45);
+  background: rgba(239, 68, 68, 0.5);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,60 +1,56 @@
-import React from 'react';
-import { RefreshCw } from 'lucide-react';
-import { BRAND_ASSETS } from '../types';
+import React, { Component, type ErrorInfo, type ReactNode } from 'react';
+
+interface Props {
+  children: ReactNode;
+}
 
 interface State {
   hasError: boolean;
-  message: string;
+  errorMessage: string;
 }
 
-export class ErrorBoundary extends React.Component<{ children: React.ReactNode }, State> {
-  constructor(props: { children: React.ReactNode }) {
-    super(props);
-    this.state = { hasError: false, message: '' };
-  }
+export class ErrorBoundary extends Component<Props, State> {
+  public state: State = {
+    hasError: false,
+    errorMessage: '',
+  };
 
-  static getDerivedStateFromError(error: Error): State {
+  public static getDerivedStateFromError(error: Error): State {
     return {
       hasError: true,
-      message: error?.message || 'An unexpected error occurred.',
+      errorMessage: error.message || 'অ্যাপ্লিকেশনে একটি অপ্রত্যাশিত সমস্যা হয়েছে।',
     };
   }
 
-  componentDidCatch(error: Error, info: React.ErrorInfo): void {
-    console.error('[MilkKhata] UI ErrorBoundary caught:', error, info.componentStack);
+  public componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('[PoranGolpoAI] Uncaught UI error:', error, info);
   }
 
-  render() {
-    if (!this.state.hasError) {
-      return this.props.children;
-    }
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-[#F5F6FA] dark:bg-[#0B0F1E] p-6">
-        <div className="w-full max-w-md rounded-2xl border border-[#DFE3EE] dark:border-[#222B4A] bg-white dark:bg-[#12182D] p-8 text-center">
-          <img
-            src={BRAND_ASSETS.logo}
-            alt="Milk Khata"
-            className="w-16 h-16 rounded-2xl mx-auto mb-5 object-cover border border-[#DFE3EE]/60 dark:border-[#222B4A]"
-          />
-          <h1 className="font-display text-xl font-bold text-[#11182E] dark:text-[#EEF0F7]">
-            Something went wrong
-          </h1>
-          <p className="mt-2 text-sm text-[#5C6782] dark:text-[#93A0C2] leading-relaxed">
-            Your saved entries are safe on this device. Reload the app to continue.
-          </p>
-          <p className="mt-4 text-xs font-mono text-[#5C6782] dark:text-[#93A0C2] bg-[#F5F6FA] dark:bg-[#0B0F1E] rounded-lg p-3 break-words text-left">
-            {this.state.message.slice(0, 260)}
-          </p>
-          <button
-            type="button"
-            onClick={() => window.location.reload()}
-            className="mt-6 w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B2A59] hover:bg-[#142147] text-white font-semibold text-sm transition-colors cursor-pointer"
-          >
-            <RefreshCw className="w-4 h-4" />
-            Reload Milk Khata
-          </button>
+  public render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-screen items-center justify-center bg-[#09090B] p-6 text-[#FAFAFA]">
+          <div className="w-full max-w-md rounded-xl border border-[#27272F] bg-[#111115] p-6 text-center">
+            <h1 className="font-display text-2xl font-bold tracking-wide text-[#EF4444]">
+              PORAN GOLPO AI
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
+              একটি অপ্রত্যাশিত ত্রুটি দেখা দিয়েছে। আপনার সংরক্ষিত গল্প ও মাঙ্গা বই নিরাপদ আছে।
+            </p>
+            <p className="mt-2 rounded bg-[#09090B] p-2.5 text-xs text-[#FCA5A5]">
+              {this.state.errorMessage}
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="mt-5 min-h-[42px] rounded-lg bg-[#EF4444] px-6 text-sm font-semibold text-white hover:bg-[#DC2626]"
+            >
+              পুনরায় চালু করুন
+            </button>
+          </div>
         </div>
-      </div>
-    );
+      );
+    }
+    return this.props.children;
   }
 }

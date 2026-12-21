@@ -14,11 +14,11 @@ val hasReleaseSigning = !releaseKeystorePath.isNullOrBlank() &&
     file(releaseKeystorePath).exists()
 
 android {
-    namespace = "com.poran.milkkhata"
+    namespace = "com.poran.golpoai"
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "com.poran.milkkhata"
+        applicationId = "com.poran.golpoai"
         minSdk = 26
         targetSdk = 35
         versionCode = 1
@@ -77,7 +77,5 @@ android {
 }
 
 dependencies {
-    // Pure Android framework host — eliminates androidx.startup.InitializationProvider,
-    // lifecycle, savedstate, and R8 reflection startup crashes across Android 8–15.
     testImplementation("junit:junit:4.13.2")
 }

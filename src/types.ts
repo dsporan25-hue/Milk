@@ -1,125 +1,168 @@
-export type LanguageCode = 'en' | 'bn';
-export type ThemeMode = 'light' | 'dark';
-export type CurrencyCode = 'BDT' | 'INR' | 'USD';
-export type TransactionType = 'income' | 'expense' | 'received' | 'outstanding';
-export type SyncState = 'synced' | 'pending';
+export type NavTab = 'home' | 'write' | 'create' | 'library' | 'settings';
 
-export type ScreenId =
-  | 'dashboard'
-  | 'personal-accounts'
-  | 'customer-details'
-  | 'add-transaction'
-  | 'history'
-  | 'create-group'
-  | 'join-group'
-  | 'my-groups'
-  | 'group-dashboard'
-  | 'group-members'
-  | 'reports'
-  | 'settings'
-  | 'profile';
+export type MangaArtStyle = 'pencil_sketch' | 'professional_manga';
 
-export interface UserProfile {
-  uid: string;
-  name: string;
-  email: string;
-  photoUrl: string;
-  language: LanguageCode;
-  theme: ThemeMode;
-  currency: CurrencyCode;
-  createdAt: number;
-  updatedAt: number;
+export type PageLayoutType = 'splash' | 'two-split' | 'three-classic' | 'four-grid';
+
+export type PageType = 'cover' | 'chapter' | 'story';
+
+export type BubbleType = 'speech' | 'thought' | 'shout' | 'narration';
+
+export type BubblePosition =
+  | 'top-left'
+  | 'top-right'
+  | 'bottom-left'
+  | 'bottom-right'
+  | 'top-center'
+  | 'bottom-center';
+
+export type PanelAspectRatio = '16:9' | '4:3' | '1:1' | '3:4';
+
+export interface StoryChapter {
+  id: string;
+  title: string;
+  content: string;
+  order: number;
 }
 
-export interface PersonalAccount {
-  accountId: string;
-  ownerUid: string;
-  customerName: string;
-  phone: string;
-  address: string;
-  note: string;
-  defaultRate?: number;
-  createdAt: number;
-  updatedAt: number;
-  syncState: SyncState;
-}
-
-export interface AccountingTransaction {
-  transactionId: string;
-  ownerUid: string;
-  accountId: string;
-  customerName?: string;
-  type: TransactionType;
-  amount: number;
-  quantityLiters?: number;
-  ratePerLiter?: number;
+export interface BengaliStory {
+  id: string;
+  title: string;
   description: string;
-  transactionDate: string; // YYYY-MM-DD
+  characterNotes: string;
+  chapters: StoryChapter[];
   createdAt: number;
   updatedAt: number;
-  syncState: SyncState;
-  // Optional fields for group transactions
-  groupId?: string;
-  ownerName?: string;
-  sharedWithGroup?: boolean;
 }
 
-export interface GroupInfo {
-  groupId: string;
-  groupName: string;
+export interface CharacterProfile {
+  id: string;
+  nameBn: string;
+  role: string;
+  faceShape: string;
+  hairStyle: string;
+  hairLength: string;
+  clothing: string;
+  bodyProportions: string;
+  distinctiveFeatures: string;
+  visualPromptAnchor: string;
+}
+
+export interface StoryLocation {
+  nameBn: string;
+  visualDescriptionEn: string;
+}
+
+export interface DialogueBubble {
+  id: string;
+  speakerBn: string;
+  textBn: string;
+  type: BubbleType;
+  position: BubblePosition;
+}
+
+export interface MangaPanel {
+  id: string;
+  sceneSummaryBn: string;
+  imagePromptEn: string;
+  characterIds: string[];
+  locationNameBn: string;
+  emotion: string;
+  cameraAngle: string;
+  aspectRatio: PanelAspectRatio;
+  imageDataUrl?: string;
+  generationStatus: 'idle' | 'generating' | 'ready' | 'error';
+  errorMessage?: string;
+  dialogues: DialogueBubble[];
+}
+
+export interface MangaPage {
+  id: string;
+  pageNumber: number;
+  pageType: PageType;
+  chapterTitleBn: string;
+  layout: PageLayoutType;
+  panels: MangaPanel[];
+}
+
+export interface MangaBook {
+  id: string;
+  storyId: string;
+  title: string;
+  subtitleBn: string;
   description: string;
-  adminUid: string;
-  adminName: string;
-  memberCount: number;
-  myRole: 'admin' | 'member';
-  createdAt: string;
-  updatedAt: string;
-  joinedAt?: string;
-}
-
-export interface GroupMemberInfo {
-  membershipId: string;
-  groupId: string;
-  uid: string;
-  displayName: string;
-  email: string;
-  photoUrl: string;
-  role: 'admin' | 'member';
-  status: 'active' | 'removed';
-  joinedAt: string;
-}
-
-export interface GroupAccount {
-  accountId: string;
-  groupId: string;
-  ownerUid: string;
-  customerName: string;
-  phone: string;
+  style: MangaArtStyle;
+  coverMood: string;
+  coverScenePromptEn: string;
+  coverImageDataUrl?: string;
+  coverStatus: 'idle' | 'generating' | 'ready' | 'error';
+  coverError?: string;
+  characters: CharacterProfile[];
+  locations: StoryLocation[];
+  pages: MangaPage[];
+  authorName: string;
   createdAt: number;
   updatedAt: number;
-  syncState: SyncState;
 }
 
-export interface GroupActivityItem {
-  activityId: string;
-  groupId: string;
-  actorUid: string;
-  actorName: string;
-  action: string;
-  summary: string;
-  createdAt: string;
+export interface AppSettings {
+  key: 'app_settings';
+  defaultStyle: MangaArtStyle;
+  defaultPageCount: number;
+  authorName: string;
+  customApiBaseUrl: string;
+  uiLanguage: 'bn' | 'bilingual';
 }
 
-export interface LedgerTotals {
-  income: number;
-  expense: number;
-  received: number;
-  outstanding: number;
-  netBalance: number;
+export interface GenerationStepState {
+  id: string;
+  labelBn: string;
+  status: 'pending' | 'active' | 'done' | 'error';
+  detail?: string;
 }
 
-export const BRAND_ASSETS = {
-  logo: '/src/assets/images/milk_khata_logo_v3_clean.png',
-  splash: '/src/assets/images/milk_khata_splash_v3_1797791188759.jpg',
-  editorial: '/src/assets/images/milk_khata_editorial_v3_1797791187969.jpg',
+export const ART_STYLE_META: Record<
+  MangaArtStyle,
+  {
+    id: MangaArtStyle;
+    labelEn: string;
+    labelBn: string;
+    shortDescBn: string;
+    featuresBn: string[];
+    previewImage: string;
+  }
+> = {
+  pencil_sketch: {
+    id: 'pencil_sketch',
+    labelEn: 'Pencil Sketch Style',
+    labelBn: 'পেন্সিল স্কেচ স্টাইল',
+    shortDescBn: 'হাতে আঁকা গ্রাফাইট পেন্সিল টেক্সচার, গভীর শেডিং ও আবেগঘন অ্যানিমে চরিত্র।',
+    featuresBn: [
+      'গ্রাফাইট পেন্সিল ড্রয়িং লুক',
+      'হাতে আঁকা অ্যানিমে চরিত্র',
+      'বিস্তারিত পেন্সিল শেডিং ও টেক্সচার',
+      'সাদা-কালো ক্লাসিক স্কেচ আর্টওয়ার্ক',
+    ],
+    previewImage: '/src/assets/images/style_pencil_sketch_1797823532696.jpg',
+  },
+  professional_manga: {
+    id: 'professional_manga',
+    labelEn: 'Professional Manga Style',
+    labelBn: 'প্রফেশনাল মাঙ্গা স্টাইল',
+    shortDescBn: 'ঐতিহ্যবাহী জাপানি ইঙ্ক মাঙ্গা, স্ক্রিনটোন শেডিং ও ডাইনামিক কমিক প্যানেল।',
+    featuresBn: [
+      'ঐতিহ্যবাহী জাপানি G-pen ইঙ্ক আর্ট',
+      'স্ক্রিনটোন ও কনট্রাস্ট শেডিং',
+      'এক্সপ্রেসিভ মাঙ্গা ফেস ও স্পিড লাইন',
+      'প্রফেশনাল কমিক প্যানেল কম্পোজিশন',
+    ],
+    previewImage: '/src/assets/images/style_pro_manga_1797823533422.jpg',
+  },
+};
+
+export const APP_ASSETS = {
+  heroStudio: '/src/assets/images/hero_manga_studio_1797823531984.jpg',
+  brandMark: '/src/assets/images/poran_golpo_mark_1797823532347.jpg',
+  pencilPreview: '/src/assets/images/style_pencil_sketch_1797823532696.jpg',
+  proMangaPreview: '/src/assets/images/style_pro_manga_1797823533422.jpg',
 };

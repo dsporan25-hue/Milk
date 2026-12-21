@@ -4,11 +4,12 @@ import App from './App.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import './index.css';
 
-// Register service worker only in browser/PWA mode (Android APK already bundles all assets offline)
+// Register service worker only in browser/PWA mode (Android APK bundles assets locally)
 const isBundledAndroidApp =
   typeof window !== 'undefined' &&
   (window.location.hostname === 'appassets.androidplatform.net' ||
-    Boolean((window as unknown as { MilkKhataBridge?: unknown }).MilkKhataBridge));
+    window.location.hostname === 'porangolpo.androidplatform.net' ||
+    Boolean(window.PoranGolpoBridge));
 
 if (!isBundledAndroidApp) {
   registerSW({ immediate: true });

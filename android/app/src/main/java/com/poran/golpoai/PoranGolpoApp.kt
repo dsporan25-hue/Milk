@@ -1,4 +1,4 @@
-package com.poran.milkkhata
+package com.poran.golpoai
 
 import android.app.Application
 import android.content.Context
@@ -9,13 +9,13 @@ import java.io.StringWriter
 import kotlin.system.exitProcess
 
 /**
- * Pure zero-AndroidX Application class for Milk Khata.
- * Captures uncaught exceptions safely and presents a helpful recovery screen
- * instead of silently closing back to the Android home screen.
+ * Pure zero-AndroidX Application class for PORAN GOLPO AI V1.0.
+ * Captures uncaught startup or runtime exceptions and opens CrashActivity
+ * so user data remains protected and errors are diagnosable.
  */
-class MilkKhataApp : Application() {
+class PoranGolpoApp : Application() {
     companion object {
-        private const val PREFS = "milk_khata_startup"
+        private const val PREFS = "poran_golpo_startup"
         private const val KEY_CRASH = "last_crash_trace"
 
         fun saveCrashTrace(context: Context, trace: String) {
@@ -55,7 +55,7 @@ class MilkKhataApp : Application() {
             val sw = StringWriter()
             throwable.printStackTrace(PrintWriter(sw))
             val trace = buildString {
-                append("Milk Khata ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n")
+                append("PORAN GOLPO AI ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n")
                 append("Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})\n")
                 append("Device: ${Build.MANUFACTURER} ${Build.MODEL}\n")
                 append("Thread: ${thread.name}\n\n")

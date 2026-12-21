@@ -1,4 +1,4 @@
-package com.poran.milkkhata
+package com.poran.golpoai
 
 import android.app.Activity
 import android.content.ClipData
@@ -17,7 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 
 /**
- * Isolated crash recovery activity running in :crash process.
+ * Isolated crash recovery activity running in :crash process for PORAN GOLPO AI.
  */
 class CrashActivity : Activity() {
     companion object {
@@ -32,25 +32,25 @@ class CrashActivity : Activity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(Color.parseColor("#F5F6FA"))
+            setBackgroundColor(Color.parseColor("#09090B"))
             setPadding(pad, (40 * dp).toInt(), pad, pad)
 
             addView(TextView(this@CrashActivity).apply {
-                text = "Milk Khata"
+                text = "PORAN GOLPO AI"
                 textSize = 24f
                 typeface = Typeface.DEFAULT_BOLD
-                setTextColor(Color.parseColor("#1B2A59"))
+                setTextColor(Color.parseColor("#EF4444"))
                 gravity = Gravity.CENTER
             })
             addView(TextView(this@CrashActivity).apply {
-                text = "The app recovered from an unexpected error. Your saved entries remain safe on this device."
+                text = "অ্যাপটি একটি অপ্রত্যাশিত ত্রুটি থেকে পুনরুদ্ধার করেছে। আপনার সংরক্ষিত গল্প ও মাঙ্গা বই নিরাপদ আছে।"
                 textSize = 14f
-                setTextColor(Color.parseColor("#475372"))
+                setTextColor(Color.parseColor("#A1A1AA"))
                 gravity = Gravity.CENTER
                 setPadding(0, (12 * dp).toInt(), 0, (16 * dp).toInt())
             })
             addView(ScrollView(this@CrashActivity).apply {
-                setBackgroundColor(Color.WHITE)
+                setBackgroundColor(Color.parseColor("#111115"))
                 layoutParams = LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
                 )
@@ -58,7 +58,7 @@ class CrashActivity : Activity() {
                     text = trace
                     textSize = 11f
                     typeface = Typeface.MONOSPACE
-                    setTextColor(Color.parseColor("#11182E"))
+                    setTextColor(Color.parseColor("#E4E4E7"))
                     setPadding((14 * dp).toInt(), (14 * dp).toInt(), (14 * dp).toInt(), (14 * dp).toInt())
                     setTextIsSelectable(true)
                 })
@@ -68,26 +68,26 @@ class CrashActivity : Activity() {
                 setPadding(0, (16 * dp).toInt(), 0, 0)
                 addView(Button(this@CrashActivity).apply {
                     text = "Copy Details"
-                    setBackgroundColor(Color.parseColor("#E8ECF6"))
-                    setTextColor(Color.parseColor("#11182E"))
+                    setBackgroundColor(Color.parseColor("#18181F"))
+                    setTextColor(Color.WHITE)
                     layoutParams = LinearLayout.LayoutParams(0, (48 * dp).toInt(), 1f).apply {
                         marginEnd = (8 * dp).toInt()
                     }
                     setOnClickListener {
                         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                        cm?.setPrimaryClip(ClipData.newPlainText("Milk Khata Error", trace))
+                        cm?.setPrimaryClip(ClipData.newPlainText("Poran Golpo AI Error", trace))
                         Toast.makeText(this@CrashActivity, "Error details copied", Toast.LENGTH_SHORT).show()
                     }
                 })
                 addView(Button(this@CrashActivity).apply {
                     text = "Restart App"
-                    setBackgroundColor(Color.parseColor("#1B2A59"))
+                    setBackgroundColor(Color.parseColor("#EF4444"))
                     setTextColor(Color.WHITE)
                     layoutParams = LinearLayout.LayoutParams(0, (48 * dp).toInt(), 1f).apply {
                         marginStart = (8 * dp).toInt()
                     }
                     setOnClickListener {
-                        MilkKhataApp.clearCrashTrace(this@CrashActivity)
+                        PoranGolpoApp.clearCrashTrace(this@CrashActivity)
                         startActivity(Intent(this@CrashActivity, MainActivity::class.java).apply {
                             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                         })

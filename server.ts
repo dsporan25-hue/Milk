@@ -1,743 +1,473 @@
 import express, { Request, Response, NextFunction } from 'express';
-import crypto from 'crypto';
 import dotenv from 'dotenv';
 import fs from 'fs';
 import path from 'path';
+import { GoogleGenAI } from '@google/genai';
 
 dotenv.config();
 
 const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '10mb' }));
 
-// Load public Firebase config strictly for verifying ID token audience/issuer
-interface FirebaseWebConfig {
-  projectId?: string;
-  apiKey?: string;
-}
-
-function loadFirebaseConfig(): FirebaseWebConfig {
-  try {
-    const configPath = path.resolve(process.cwd(), 'firebase-applet-config.json');
-    if (fs.existsSync(configPath)) {
-      return JSON.parse(fs.readFileSync(configPath, 'utf8')) as FirebaseWebConfig;
-    }
-  } catch (err) {
-    console.warn('[MilkKhata] Could not read firebase-applet-config.json:', err);
+// Allow Android WebView bundled origin & local development requests safely
+app.use((req: Request, res: Response, next: NextFunction) => {
+  const origin = req.headers.origin;
+  if (
+    origin &&
+    (origin.startsWith('http://localhost:') ||
+      origin.startsWith('https://appassets.androidplatform.net') ||
+      origin.startsWith('https://porangolpo.androidplatform.net') ||
+      origin.endsWith('.firebaseapp.com') ||
+      origin.endsWith('.run.app'))
+  ) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
   }
-  return {};
-}
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+  next();
+});
 
-const fbConfig = loadFirebaseConfig();
-const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || fbConfig.projectId || '';
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || '';
+const TEXT_MODEL = 'gemini-helium';
+const IMAGE_MODEL = 'gemini-3.1-flash-lite-image';
 
-// ---- Security Helpers: scrypt Password Hashing (Never Plaintext) ----
-const SCRYPT_KEYLEN = 64;
-const SCRYPT_COST = { N: 16384, r: 8, p: 1 };
-
-export function hashGroupPassword(plainPassword: string): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const salt = crypto.randomBytes(16).toString('hex');
-    crypto.scrypt(plainPassword, salt, SCRYPT_KEYLEN, SCRYPT_COST, (err, derivedKey) => {
-      if (err) return reject(err);
-      resolve(`scrypt-v1$${salt}$${derivedKey.toString('hex')}`);
-    });
+function getGeminiClient(): GoogleGenAI {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || !apiKey.trim()) {
+    throw new Error('MISSING_API_KEY');
+  }
+  return new GoogleGenAI({
+    apiKey: apiKey.trim(),
+    httpOptions: {
+      headers: { 'User-Agent': 'aistudio-build' },
+      timeout: 120_000,
+    },
   });
 }
 
-export function verifyGroupPassword(plainPassword: string, storedHash: string): Promise<boolean> {
-  return new Promise((resolve) => {
-    if (!plainPassword || !storedHash || typeof storedHash !== 'string') {
-      resolve(false);
-      return;
-    }
-    const parts = storedHash.split('$');
-    if (parts.length !== 3 || parts[0] !== 'scrypt-v1') {
-      resolve(false);
-      return;
-    }
-    const [, salt, hashHex] = parts;
-    if (!salt || !hashHex) {
-      resolve(false);
-      return;
-    }
-    crypto.scrypt(plainPassword, salt, SCRYPT_KEYLEN, SCRYPT_COST, (err, derivedKey) => {
-      if (err) return resolve(false);
-      try {
-        const expected = Buffer.from(hashHex, 'hex');
-        if (expected.length !== derivedKey.length) return resolve(false);
-        resolve(crypto.timingSafeEqual(expected, derivedKey));
-      } catch {
-        resolve(false);
-      }
-    });
-  });
+type MangaStyle = 'pencil_sketch' | 'professional_manga';
+
+interface CharacterInput {
+  id: string;
+  nameBn: string;
+  role: string;
+  faceShape: string;
+  hairStyle: string;
+  hairLength: string;
+  clothing: string;
+  bodyProportions: string;
+  distinctiveFeatures: string;
+  visualPromptAnchor: string;
 }
 
-// ---- Cryptographic Firebase ID Token Verification (No Admin IAM Required) ----
-interface VerifiedUser {
-  uid: string;
-  email: string;
-  name: string;
-  photoUrl: string;
-  emailVerified: boolean;
-}
+const STYLE_DIRECTIVES: Record<MangaStyle, string> = {
+  pencil_sketch: [
+    'STYLE: Hand-drawn graphite pencil sketch anime manga illustration on textured off-white sketchbook paper.',
+    'Fine HB and 4B graphite linework, visible pencil crosshatching and soft smudge shading, authentic paper tooth texture.',
+    'Expressive anime/manga facial features and eyes drawn in black-and-white monochrome pencil.',
+    'NO ink fill blocks, NO digital colors, strictly monochrome graphite pencil artwork.',
+  ].join(' '),
+  professional_manga: [
+    'STYLE: Professional traditional Japanese black-and-white ink manga illustration.',
+    'Crisp G-pen and maru-pen ink outlines, rich solid black ink shadows, classic halftone screentone dot shading.',
+    'Dynamic manga camera angles, dramatic speed lines or atmospheric ink textures where fitting.',
+    'High-contrast editorial Seinen/Shonen comic print quality, strictly black-and-white ink with screentones, NO color.',
+  ].join(' '),
+};
 
-let cachedCerts: Record<string, string> | null = null;
-let certsExpiresAt = 0;
-
-async function getGoogleSecureTokenCerts(): Promise<Record<string, string>> {
-  const now = Date.now();
-  if (cachedCerts && now < certsExpiresAt) {
-    return cachedCerts;
-  }
-  const resp = await fetch(
-    'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
-  );
-  if (!resp.ok) {
-    throw new Error('Failed to load Google public signing certificates');
-  }
-  const cc = resp.headers.get('cache-control') || '';
-  const maxAgeMatch = cc.match(/max-age=(\d+)/);
-  const ttlMs = maxAgeMatch ? Number(maxAgeMatch[1]) * 1000 : 3600 * 1000;
-  cachedCerts = (await resp.json()) as Record<string, string>;
-  certsExpiresAt = now + Math.max(ttlMs - 60_000, 60_000);
-  return cachedCerts;
-}
-
-function decodeBase64Url(input: string): Buffer {
-  const padded = input.replace(/-/g, '+').replace(/_/g, '/');
-  const padLen = (4 - (padded.length % 4)) % 4;
-  return Buffer.from(padded + '='.repeat(padLen), 'base64');
-}
-
-async function verifyFirebaseIdToken(idToken: string): Promise<VerifiedUser> {
-  const segments = idToken.split('.');
-  if (segments.length !== 3) {
-    throw new Error('Malformed authentication token');
-  }
-  const [headerB64, payloadB64, sigB64] = segments;
-  const header = JSON.parse(decodeBase64Url(headerB64).toString('utf8')) as {
-    alg?: string;
-    kid?: string;
-  };
-  const payload = JSON.parse(decodeBase64Url(payloadB64).toString('utf8')) as {
-    iss?: string;
-    aud?: string;
-    sub?: string;
-    exp?: number;
-    iat?: number;
-    email?: string;
-    email_verified?: boolean;
-    name?: string;
-    picture?: string;
-  };
-
-  if (header.alg !== 'RS256' || !header.kid) {
-    throw new Error('Unsupported token signing algorithm');
-  }
-  const nowSec = Math.floor(Date.now() / 1000);
-  if (!payload.exp || payload.exp <= nowSec) {
-    throw new Error('Session expired. Please sign in again.');
-  }
-  if (!payload.iat || payload.iat > nowSec + 300) {
-    throw new Error('Token issued-at timestamp is invalid');
-  }
-  if (FIREBASE_PROJECT_ID) {
-    const expectedIss = `https://securetoken.google.com/${FIREBASE_PROJECT_ID}`;
-    if (payload.aud !== FIREBASE_PROJECT_ID || payload.iss !== expectedIss) {
-      throw new Error('Token audience or issuer mismatch');
-    }
-  }
-  if (!payload.sub || typeof payload.sub !== 'string' || payload.sub.length > 128) {
-    throw new Error('Missing token subject');
-  }
-
-  const certs = await getGoogleSecureTokenCerts();
-  const cert = certs[header.kid];
-  if (!cert) {
-    throw new Error('Signing certificate not found');
-  }
-
-  const verifier = crypto.createVerify('RSA-SHA256');
-  verifier.update(`${headerB64}.${payloadB64}`);
-  verifier.end();
-  const isValid = verifier.verify(cert, decodeBase64Url(sigB64));
-  if (!isValid) {
-    throw new Error('Invalid token signature');
-  }
-
-  return {
-    uid: payload.sub,
-    email: typeof payload.email === 'string' ? payload.email : '',
-    name:
-      typeof payload.name === 'string' && payload.name.trim()
-        ? payload.name.trim().slice(0, 120)
-        : (payload.email || 'Member').split('@')[0],
-    photoUrl: typeof payload.picture === 'string' ? payload.picture.slice(0, 500) : '',
-    emailVerified: Boolean(payload.email_verified),
-  };
-}
-
-interface AuthedRequest extends Request {
-  authUser?: VerifiedUser;
-}
-
-async function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
-  try {
-    const header = req.headers.authorization || '';
-    const token = header.startsWith('Bearer ') ? header.slice(7).trim() : '';
-    if (!token) {
-      res.status(401).json({ error: 'Authentication required. Please sign in with Google.' });
-      return;
-    }
-    const user = await verifyFirebaseIdToken(token);
-    if (!user.emailVerified) {
-      res.status(403).json({ error: 'Please use a verified Google account.' });
-      return;
-    }
-    req.authUser = user;
-    next();
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : 'Unauthorized';
-    res.status(401).json({ error: msg });
-  }
-}
-
-// ---- Rate Limiter for Password Endpoints ----
-const joinAttempts = new Map<string, { count: number; resetAt: number }>();
-
-function checkJoinRateLimit(key: string): boolean {
-  const now = Date.now();
-  const entry = joinAttempts.get(key);
-  if (!entry || entry.resetAt <= now) {
-    joinAttempts.set(key, { count: 1, resetAt: now + 60_000 });
-    return true;
-  }
-  if (entry.count >= 8) {
-    return false;
-  }
-  entry.count += 1;
-  return true;
-}
-
-// ---- Persistent Server-Side Group Vault (Atomic File Writes, Never Exposed) ----
-interface VaultGroup {
-  groupId: string;
-  groupName: string;
-  description: string;
-  adminUid: string;
-  adminName: string;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface VaultMember {
-  membershipId: string;
-  groupId: string;
-  uid: string;
-  displayName: string;
-  email: string;
-  photoUrl: string;
-  role: 'admin' | 'member';
-  status: 'active' | 'removed';
-  joinedAt: string;
-  updatedAt: string;
-}
-
-interface VaultInvite {
-  groupId: string;
-  secureCredentialHash: string;
-  hashAlgorithm: 'scrypt-v1';
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface VaultActivity {
-  activityId: string;
-  groupId: string;
-  actorUid: string;
-  actorName: string;
-  action: string;
-  summary: string;
-  createdAt: string;
-}
-
-interface VaultState {
-  groups: Record<string, VaultGroup>;
-  members: Record<string, VaultMember>;
-  invites: Record<string, VaultInvite>;
-  activity: VaultActivity[];
-}
-
-const DATA_DIR = path.resolve(process.cwd(), 'data');
-const VAULT_FILE = path.join(DATA_DIR, 'group-vault.json');
-
-function emptyVault(): VaultState {
-  return { groups: {}, members: {}, invites: {}, activity: [] };
-}
-
-function loadVault(): VaultState {
-  try {
-    if (!fs.existsSync(VAULT_FILE)) return emptyVault();
-    const raw = fs.readFileSync(VAULT_FILE, 'utf8');
-    const parsed = JSON.parse(raw) as Partial<VaultState>;
+function classifyGeminiError(err: unknown): { status: number; code: string; message: string } {
+  const raw = err instanceof Error ? err.message : String(err);
+  if (raw === 'MISSING_API_KEY') {
     return {
-      groups: parsed.groups && typeof parsed.groups === 'object' ? parsed.groups : {},
-      members: parsed.members && typeof parsed.members === 'object' ? parsed.members : {},
-      invites: parsed.invites && typeof parsed.invites === 'object' ? parsed.invites : {},
-      activity: Array.isArray(parsed.activity) ? parsed.activity : [],
+      status: 503,
+      code: 'MISSING_API_KEY',
+      message:
+        'AI সেবা কনফিগার করা হয়নি। সার্ভার এনভায়রনমেন্টে GEMINI_API_KEY সেট করা নেই। অনুগ্রহ করে Settings > Secrets প্যানেল চেক করুন।',
     };
-  } catch (err) {
-    console.error('[MilkKhata] Vault read error:', err);
-    return emptyVault();
   }
+  if (/API_KEY_INVALID|403|PERMISSION_DENIED|invalid api key/i.test(raw)) {
+    return {
+      status: 403,
+      code: 'API_KEY_ERROR',
+      message:
+        'Gemini API key যাচাই করতে ব্যর্থ হয়েছে (403/Invalid Key)। অনুগ্রহ করে Settings > Secrets প্যানেলে API key চেক করুন।',
+    };
+  }
+  if (/RESOURCE_EXHAUSTED|429|quota|billing|rate limit/i.test(raw)) {
+    return {
+      status: 429,
+      code: 'QUOTA_EXCEEDED',
+      message:
+        'AI কোটা সীমা অতিক্রম হয়েছে অথবা এই ইমেজ মডেলের জন্য পেইড বিলিং-সক্রিয় API key প্রয়োজন। Settings > Secrets প্যানেলে বিলিং-সক্রিয় key নির্বাচন করে আবার চেষ্টা করুন।',
+    };
+  }
+  if (/timeout|ETIMEDOUT|ECONNRESET|fetch failed|network/i.test(raw)) {
+    return {
+      status: 504,
+      code: 'NETWORK_TIMEOUT',
+      message:
+        'AI সার্ভারের সাথে সংযোগ বিচ্ছিন্ন হয়েছে বা সময়সীমা শেষ হয়েছে। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।',
+    };
+  }
+  return {
+    status: 502,
+    code: 'AI_GENERATION_FAILED',
+    message: `AI জেনারেশন ব্যর্থ হয়েছে: ${raw.slice(0, 220)}`,
+  };
 }
 
-function saveVault(state: VaultState): void {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
-  const tmpFile = `${VAULT_FILE}.tmp`;
-  fs.writeFileSync(tmpFile, JSON.stringify(state, null, 2), { encoding: 'utf8', mode: 0o600 });
-  fs.renameSync(tmpFile, VAULT_FILE);
-}
-
-const ID_SAFE = /^[a-zA-Z0-9_-]{1,64}$/;
-
-function generateUniqueGroupId(vault: VaultState): string {
-  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  for (let attempt = 0; attempt < 20; attempt++) {
-    let suffix = '';
-    const bytes = crypto.randomBytes(6);
-    for (let i = 0; i < 6; i++) {
-      suffix += alphabet[bytes[i] % alphabet.length];
+async function withRetry<T>(fn: () => Promise<T>, maxRetries = 2): Promise<T> {
+  let lastError: unknown;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (err) {
+      lastError = err;
+      const msg = err instanceof Error ? err.message : String(err);
+      const isRetryable = /429|500|502|503|504|timeout|ETIMEDOUT|ECONNRESET|fetch failed/i.test(msg);
+      if (!isRetryable || attempt === maxRetries) {
+        throw err;
+      }
+      await new Promise((r) => setTimeout(r, 1200 * (attempt + 1)));
     }
-    const candidate = `MK-${suffix}`;
-    if (!vault.groups[candidate]) return candidate;
   }
-  return `MK-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+  throw lastError;
 }
 
-function getActiveMemberCount(vault: VaultState, groupId: string): number {
-  return Object.values(vault.members).filter((m) => m.groupId === groupId && m.status === 'active')
-    .length;
-}
+const VALID_ASPECT_RATIOS = new Set(['1:1', '3:4', '4:3', '16:9', '9:16', '2:3', '3:2']);
 
-function recordActivity(
-  vault: VaultState,
-  groupId: string,
-  actorUid: string,
-  actorName: string,
-  action: string,
-  summary: string
-) {
-  vault.activity.unshift({
-    activityId: `act_${crypto.randomBytes(6).toString('hex')}`,
-    groupId,
-    actorUid,
-    actorName: actorName.slice(0, 120),
-    action: action.slice(0, 64),
-    summary: summary.slice(0, 300),
-    createdAt: new Date().toISOString(),
-  });
-  if (vault.activity.length > 2000) {
-    vault.activity = vault.activity.slice(0, 2000);
-  }
-}
-
-// ---- API Routes ----
+// Health check
 app.get('/api/health', (_req: Request, res: Response) => {
   res.json({
     ok: true,
-    service: 'Milk Khata API',
+    service: 'PORAN GOLPO AI API',
+    version: '1.0.0',
     studio: 'Poran Studio',
-    hashing: 'scrypt-v1',
-    firebaseProjectConfigured: Boolean(FIREBASE_PROJECT_ID),
+    aiConfigured: Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim()),
+    textModel: TEXT_MODEL,
+    imageModel: IMAGE_MODEL,
   });
 });
 
-// Create a group securely with salted scrypt password hash
-app.post('/api/groups/create', requireAuth, async (req: AuthedRequest, res: Response) => {
+// Step 1: Analyze Bengali story -> consistent characters, locations, cover prompt, structured manga pages
+app.post('/api/manga/analyze-story', async (req: Request, res: Response) => {
   try {
-    const user = req.authUser!;
-    const groupName = typeof req.body?.groupName === 'string' ? req.body.groupName.trim() : '';
-    const description =
-      typeof req.body?.description === 'string' ? req.body.description.trim().slice(0, 500) : '';
-    const adminName =
-      typeof req.body?.adminName === 'string' && req.body.adminName.trim()
-        ? req.body.adminName.trim().slice(0, 120)
-        : user.name;
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    const confirmPassword =
-      typeof req.body?.confirmPassword === 'string' ? req.body.confirmPassword : '';
+    const title = typeof req.body?.title === 'string' ? req.body.title.trim() : '';
+    const description = typeof req.body?.description === 'string' ? req.body.description.trim() : '';
+    const style: MangaStyle =
+      req.body?.style === 'pencil_sketch' ? 'pencil_sketch' : 'professional_manga';
+    const targetStoryPages = Math.min(8, Math.max(2, Number(req.body?.targetPages) || 4));
+    const characterNotes =
+      typeof req.body?.characterNotes === 'string' ? req.body.characterNotes.trim().slice(0, 1500) : '';
+    const chapters: Array<{ title: string; content: string }> = Array.isArray(req.body?.chapters)
+      ? req.body.chapters
+          .filter(
+            (c: unknown): c is { title?: string; content?: string } =>
+              Boolean(c) && typeof c === 'object'
+          )
+          .map((c: { title?: string; content?: string }, idx: number) => ({
+            title: typeof c.title === 'string' && c.title.trim() ? c.title.trim() : `অধ্যায় ${idx + 1}`,
+            content: typeof c.content === 'string' ? c.content.trim() : '',
+          }))
+          .filter((c: { title: string; content: string }) => c.content.length > 0)
+      : [];
 
-    if (groupName.length < 2 || groupName.length > 120) {
-      res.status(400).json({ error: 'Group name must be between 2 and 120 characters.' });
+    const combinedText = chapters.map((c) => `${c.title}\n${c.content}`).join('\n\n');
+    if (!title || title.length < 2) {
+      res.status(400).json({ error: 'গল্পের শিরোনাম লিখুন (কমপক্ষে ২ অক্ষর)।' });
       return;
     }
-    if (password.length < 6 || password.length > 128) {
-      res.status(400).json({ error: 'Group password must be at least 6 characters.' });
-      return;
-    }
-    if (password !== confirmPassword) {
-      res.status(400).json({ error: 'Passwords do not match.' });
+    if (combinedText.length < 30) {
+      res.status(400).json({
+        error: 'মাঙ্গা তৈরি করতে অনুগ্রহ করে কমপক্ষে ৩০ অক্ষরের একটি বাংলা গল্প লিখুন।',
+      });
       return;
     }
 
-    const vault = loadVault();
-    const groupId = generateUniqueGroupId(vault);
-    const now = new Date().toISOString();
-    const secureCredentialHash = await hashGroupPassword(password);
+    const ai = getGeminiClient();
 
-    const group: VaultGroup = {
-      groupId,
-      groupName,
-      description,
-      adminUid: user.uid,
-      adminName,
-      createdAt: now,
-      updatedAt: now,
+    const schema = {
+      type: 'object',
+      properties: {
+        storyTitleBn: { type: 'string' },
+        subtitleBn: { type: 'string' },
+        coverScenePromptEn: { type: 'string' },
+        coverMood: { type: 'string' },
+        characters: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: { type: 'string' },
+              nameBn: { type: 'string' },
+              role: { type: 'string' },
+              faceShape: { type: 'string' },
+              hairStyle: { type: 'string' },
+              hairLength: { type: 'string' },
+              clothing: { type: 'string' },
+              bodyProportions: { type: 'string' },
+              distinctiveFeatures: { type: 'string' },
+              visualPromptAnchor: { type: 'string' },
+            },
+            required: [
+              'id',
+              'nameBn',
+              'role',
+              'faceShape',
+              'hairStyle',
+              'hairLength',
+              'clothing',
+              'bodyProportions',
+              'distinctiveFeatures',
+              'visualPromptAnchor',
+            ],
+          },
+        },
+        locations: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              nameBn: { type: 'string' },
+              visualDescriptionEn: { type: 'string' },
+            },
+            required: ['nameBn', 'visualDescriptionEn'],
+          },
+        },
+        pages: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              pageNumber: { type: 'integer' },
+              pageType: { type: 'string', enum: ['chapter', 'story'] },
+              chapterTitleBn: { type: 'string' },
+              layout: {
+                type: 'string',
+                enum: ['splash', 'two-split', 'three-classic', 'four-grid'],
+              },
+              panels: {
+                type: 'array',
+                items: {
+                  type: 'object',
+                  properties: {
+                    id: { type: 'string' },
+                    sceneSummaryBn: { type: 'string' },
+                    imagePromptEn: { type: 'string' },
+                    characterIds: { type: 'array', items: { type: 'string' } },
+                    locationNameBn: { type: 'string' },
+                    emotion: { type: 'string' },
+                    cameraAngle: { type: 'string' },
+                    aspectRatio: { type: 'string', enum: ['16:9', '4:3', '1:1', '3:4'] },
+                    dialogues: {
+                      type: 'array',
+                      items: {
+                        type: 'object',
+                        properties: {
+                          speakerBn: { type: 'string' },
+                          textBn: { type: 'string' },
+                          type: {
+                            type: 'string',
+                            enum: ['speech', 'thought', 'shout', 'narration'],
+                          },
+                          position: {
+                            type: 'string',
+                            enum: [
+                              'top-left',
+                              'top-right',
+                              'bottom-left',
+                              'bottom-right',
+                              'top-center',
+                              'bottom-center',
+                            ],
+                          },
+                        },
+                        required: ['speakerBn', 'textBn', 'type', 'position'],
+                      },
+                    },
+                  },
+                  required: [
+                    'id',
+                    'sceneSummaryBn',
+                    'imagePromptEn',
+                    'characterIds',
+                    'locationNameBn',
+                    'emotion',
+                    'cameraAngle',
+                    'aspectRatio',
+                    'dialogues',
+                  ],
+                },
+              },
+            },
+            required: ['pageNumber', 'pageType', 'chapterTitleBn', 'layout', 'panels'],
+          },
+        },
+      },
+      required: [
+        'storyTitleBn',
+        'subtitleBn',
+        'coverScenePromptEn',
+        'coverMood',
+        'characters',
+        'locations',
+        'pages',
+      ],
     };
 
-    const membershipId = `${groupId}_${user.uid}`;
-    const membership: VaultMember = {
-      membershipId,
-      groupId,
-      uid: user.uid,
-      displayName: adminName,
-      email: user.email,
-      photoUrl: user.photoUrl,
-      role: 'admin',
-      status: 'active',
-      joinedAt: now,
-      updatedAt: now,
-    };
+    const systemInstruction = `You are a master Japanese manga director and Bengali comic storyboard artist for PORAN GOLPO AI.
+Your job is to convert a Bengali story into a faithful, dramatic, emotionally rich Bengali Manga Book plan.
 
-    vault.groups[groupId] = group;
-    vault.members[membershipId] = membership;
-    vault.invites[groupId] = {
-      groupId,
-      secureCredentialHash,
-      hashAlgorithm: 'scrypt-v1',
-      createdAt: now,
-      updatedAt: now,
-    };
-    recordActivity(vault, groupId, user.uid, adminName, 'group_created', `Created group "${groupName}" (${groupId})`);
-    saveVault(vault);
+STRICT RULES:
+1. All visible story text, character names (nameBn), chapter titles (chapterTitleBn), scene summaries (sceneSummaryBn), speaker names (speakerBn), dialogues (textBn), and narrations MUST be in natural, grammatically correct **Bengali Unicode**.
+2. All image generation prompts (coverScenePromptEn, imagePromptEn, visualPromptAnchor, visualDescriptionEn) MUST be in detailed **English** for the image model, AND MUST describe authentic Bengali cultural environments/clothing/architecture when the story is set in Bengal.
+3. NEVER put text, Bengali letters, English words, speech bubbles, sound effects, borders, or captions inside any imagePromptEn or coverScenePromptEn! Describe ONLY visual scene action, expression, lighting, camera angle, background, and characters.
+4. CHARACTER CONSISTENCY IS MANDATORY:
+   - Identify every recurring character.
+   - Define exact faceShape, hairStyle, hairLength, clothing, bodyProportions, and distinctiveFeatures in English.
+   - Write a compact, unmistakable visualPromptAnchor for each character (e.g., "17-year-old Bengali boy, slim build, oval face, messy short jet-black hair swept left, thick dark eyebrows, wearing a faded sky-blue cotton half-sleeve shirt with rolled cuffs and dark gray trousers, small scar above left eyebrow").
+   - Assign matching characterIds on EVERY panel where that character appears.
+5. PAGE STRUCTURE:
+   - Do NOT include the cover page in the "pages" array (cover is generated from coverScenePromptEn separately).
+   - Start with 1 "chapter" page (layout "splash", 1 dramatic panel introducing Chapter 1), followed by exactly ${targetStoryPages} "story" pages covering the ENTIRE story arc from beginning to climax/resolution.
+   - Layout rules:
+     - "splash" => exactly 1 panel (aspectRatio "3:4")
+     - "two-split" => exactly 2 panels (aspectRatio "16:9" or "4:3")
+     - "three-classic" => exactly 3 panels (panel 1: "16:9", panels 2 & 3: "3:4" or "1:1")
+     - "four-grid" => exactly 4 panels (all "4:3" or "1:1")
+   - Keep dialogues punchy and comic-appropriate (short Bengali sentences, max 1-2 short bubbles per panel so art stays visible). Use "narration" boxes for scene transitions.`;
 
-    res.status(201).json({
-      group: { ...group, memberCount: 1 },
-      membership,
-    });
-  } catch (err) {
-    console.error('[MilkKhata] Create group error:', err);
-    res.status(500).json({ error: 'Failed to create group. Please try again.' });
-  }
-});
+    const promptInput = `Story Title (Bengali): ${title}
+Description: ${description || 'নেই'}
+Selected Art Style: ${style === 'pencil_sketch' ? 'Pencil Sketch Style' : 'Professional Manga Style'}
+Author's Character Visual Notes: ${characterNotes || 'None provided — infer authentically from the story.'}
+Target Story Pages (excluding Cover & Chapter Title Page): ${targetStoryPages}
 
-// Verify password server-side and join an existing group
-app.post('/api/groups/join', requireAuth, async (req: AuthedRequest, res: Response) => {
-  try {
-    const user = req.authUser!;
-    const groupId =
-      typeof req.body?.groupId === 'string' ? req.body.groupId.trim().toUpperCase() : '';
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+Full Bengali Story Chapters:
+${chapters.map((c, i) => `--- Chapter ${i + 1}: ${c.title} ---\n${c.content}`).join('\n\n')}`;
 
-    if (!checkJoinRateLimit(`${user.uid}:${req.ip}`)) {
-      res.status(429).json({ error: 'Too many join attempts. Please wait a minute and try again.' });
-      return;
-    }
-
-    if (!groupId || !ID_SAFE.test(groupId)) {
-      res.status(400).json({ error: 'Please enter a valid Group ID (for example, MK-7X4K2P).' });
-      return;
-    }
-    if (!password) {
-      res.status(400).json({ error: 'Please enter the group password.' });
-      return;
-    }
-
-    const vault = loadVault();
-    const group = vault.groups[groupId];
-    const invite = vault.invites[groupId];
-    if (!group || !invite) {
-      res.status(404).json({ error: 'Group not found. Double-check the Group ID and try again.' });
-      return;
-    }
-
-    const membershipId = `${groupId}_${user.uid}`;
-    const existingMember = vault.members[membershipId];
-    if (existingMember && existingMember.status === 'active') {
-      res.status(409).json({ error: 'You are already an active member of this group.' });
-      return;
-    }
-
-    const passwordOk = await verifyGroupPassword(password, invite.secureCredentialHash);
-    if (!passwordOk) {
-      res.status(403).json({ error: 'Incorrect group password. Please check with the group admin.' });
-      return;
-    }
-
-    const now = new Date().toISOString();
-    const membership: VaultMember = {
-      membershipId,
-      groupId,
-      uid: user.uid,
-      displayName: user.name,
-      email: user.email,
-      photoUrl: user.photoUrl,
-      role: 'member',
-      status: 'active',
-      joinedAt: existingMember ? existingMember.joinedAt : now,
-      updatedAt: now,
-    };
-
-    vault.members[membershipId] = membership;
-    recordActivity(vault, groupId, user.uid, user.name, 'member_joined', `${user.name} joined the group`);
-    saveVault(vault);
-
-    res.json({
-      group: { ...group, memberCount: getActiveMemberCount(vault, groupId) },
-      membership,
-    });
-  } catch (err) {
-    console.error('[MilkKhata] Join group error:', err);
-    res.status(500).json({ error: 'Unable to verify group credentials right now.' });
-  }
-});
-
-// List authenticated user's groups (admin + joined member groups)
-app.get('/api/groups/mine', requireAuth, (req: AuthedRequest, res: Response) => {
-  const user = req.authUser!;
-  const vault = loadVault();
-  const mine = Object.values(vault.members)
-    .filter((m) => m.uid === user.uid && m.status === 'active')
-    .map((m) => {
-      const group = vault.groups[m.groupId];
-      if (!group) return null;
-      return {
-        ...group,
-        memberCount: getActiveMemberCount(vault, m.groupId),
-        myRole: m.role,
-        joinedAt: m.joinedAt,
-      };
-    })
-    .filter((item): item is NonNullable<typeof item> => item !== null)
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-
-  res.json({ groups: mine });
-});
-
-// List members of a group (member/admin only; masks ordinary member emails from non-admins)
-app.get('/api/groups/:groupId/members', requireAuth, (req: AuthedRequest, res: Response) => {
-  const user = req.authUser!;
-  const groupId = String(req.params.groupId || '').trim().toUpperCase();
-  if (!ID_SAFE.test(groupId)) {
-    res.status(400).json({ error: 'Invalid Group ID.' });
-    return;
-  }
-
-  const vault = loadVault();
-  const group = vault.groups[groupId];
-  if (!group) {
-    res.status(404).json({ error: 'Group not found.' });
-    return;
-  }
-
-  const callerMember = vault.members[`${groupId}_${user.uid}`];
-  const isAdmin = group.adminUid === user.uid;
-  if (!isAdmin && (!callerMember || callerMember.status !== 'active')) {
-    res.status(403).json({ error: 'You do not have access to this group.' });
-    return;
-  }
-
-  const members = Object.values(vault.members)
-    .filter((m) => m.groupId === groupId && m.status === 'active')
-    .map((m) => ({
-      membershipId: m.membershipId,
-      groupId: m.groupId,
-      uid: m.uid,
-      displayName: m.displayName,
-      email: isAdmin || m.uid === user.uid ? m.email : '',
-      photoUrl: m.photoUrl,
-      role: m.role,
-      status: m.status,
-      joinedAt: m.joinedAt,
-    }))
-    .sort((a, b) => {
-      if (a.role === b.role) return a.joinedAt.localeCompare(b.joinedAt);
-      return a.role === 'admin' ? -1 : 1;
-    });
-
-  res.json({ members, isAdmin });
-});
-
-// Rotate or update group password (admin-only)
-app.post('/api/groups/:groupId/rotate-password', requireAuth, async (req: AuthedRequest, res: Response) => {
-  try {
-    const user = req.authUser!;
-    const groupId = String(req.params.groupId || '').trim().toUpperCase();
-    const newPassword = typeof req.body?.newPassword === 'string' ? req.body.newPassword : '';
-    const confirmPassword =
-      typeof req.body?.confirmPassword === 'string' ? req.body.confirmPassword : '';
-
-    if (!ID_SAFE.test(groupId)) {
-      res.status(400).json({ error: 'Invalid Group ID.' });
-      return;
-    }
-    if (newPassword.length < 6 || newPassword.length > 128) {
-      res.status(400).json({ error: 'New password must be at least 6 characters.' });
-      return;
-    }
-    if (newPassword !== confirmPassword) {
-      res.status(400).json({ error: 'Passwords do not match.' });
-      return;
-    }
-
-    const vault = loadVault();
-    const group = vault.groups[groupId];
-    if (!group) {
-      res.status(404).json({ error: 'Group not found.' });
-      return;
-    }
-    if (group.adminUid !== user.uid) {
-      res.status(403).json({ error: 'Only the group administrator can change the password.' });
-      return;
-    }
-
-    const now = new Date().toISOString();
-    vault.invites[groupId] = {
-      groupId,
-      secureCredentialHash: await hashGroupPassword(newPassword),
-      hashAlgorithm: 'scrypt-v1',
-      createdAt: vault.invites[groupId]?.createdAt || now,
-      updatedAt: now,
-    };
-    group.updatedAt = now;
-    recordActivity(vault, groupId, user.uid, user.name, 'password_rotated', 'Group join password was updated');
-    saveVault(vault);
-
-    res.json({ ok: true, updatedAt: now });
-  } catch (err) {
-    console.error('[MilkKhata] Rotate password error:', err);
-    res.status(500).json({ error: 'Failed to update group password.' });
-  }
-});
-
-// Remove member (admin-only) or leave group (self)
-app.delete(
-  '/api/groups/:groupId/members/:targetUid',
-  requireAuth,
-  (req: AuthedRequest, res: Response) => {
-    const user = req.authUser!;
-    const groupId = String(req.params.groupId || '').trim().toUpperCase();
-    const targetUid = String(req.params.targetUid || '').trim();
-    if (!ID_SAFE.test(groupId) || !targetUid) {
-      res.status(400).json({ error: 'Invalid request parameters.' });
-      return;
-    }
-
-    const vault = loadVault();
-    const group = vault.groups[groupId];
-    if (!group) {
-      res.status(404).json({ error: 'Group not found.' });
-      return;
-    }
-
-    const isAdmin = group.adminUid === user.uid;
-    const isSelf = user.uid === targetUid;
-    if (!isAdmin && !isSelf) {
-      res.status(403).json({ error: 'Only the group administrator can remove other members.' });
-      return;
-    }
-    if (targetUid === group.adminUid) {
-      res.status(400).json({ error: 'The group administrator cannot be removed from the group.' });
-      return;
-    }
-
-    const key = `${groupId}_${targetUid}`;
-    const target = vault.members[key];
-    if (!target || target.status !== 'active') {
-      res.status(404).json({ error: 'Member not found in this group.' });
-      return;
-    }
-
-    target.status = 'removed';
-    target.updatedAt = new Date().toISOString();
-    recordActivity(
-      vault,
-      groupId,
-      user.uid,
-      user.name,
-      isSelf ? 'member_left' : 'member_removed',
-      isSelf ? `${target.displayName} left the group` : `${user.name} removed ${target.displayName}`
+    const interaction = await withRetry(() =>
+      ai.interactions.create({
+        model: TEXT_MODEL,
+        input: promptInput,
+        system_instruction: systemInstruction,
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema,
+        },
+      })
     );
-    saveVault(vault);
 
-    res.json({ ok: true, memberCount: getActiveMemberCount(vault, groupId) });
-  }
-);
+    const rawText = interaction.output_text?.trim();
+    if (!rawText) {
+      throw new Error('AI থেকে কোনো স্টোরিবোর্ড ডেটা পাওয়া যায়নি।');
+    }
 
-// Group activity log (active members & admin)
-app.get('/api/groups/:groupId/activity', requireAuth, (req: AuthedRequest, res: Response) => {
-  const user = req.authUser!;
-  const groupId = String(req.params.groupId || '').trim().toUpperCase();
-  const vault = loadVault();
-  const group = vault.groups[groupId];
-  if (!group) {
-    res.status(404).json({ error: 'Group not found.' });
-    return;
+    const plan = JSON.parse(rawText);
+    res.json({ plan });
+  } catch (err) {
+    console.error('[PoranGolpoAI] analyze-story error:', err);
+    const info = classifyGeminiError(err);
+    res.status(info.status).json({ error: info.message, code: info.code });
   }
-  const member = vault.members[`${groupId}_${user.uid}`];
-  if (group.adminUid !== user.uid && (!member || member.status !== 'active')) {
-    res.status(403).json({ error: 'Access denied.' });
-    return;
-  }
-  const activity = vault.activity.filter((a) => a.groupId === groupId).slice(0, 60);
-  res.json({ activity });
 });
 
-app.post('/api/groups/:groupId/activity', requireAuth, (req: AuthedRequest, res: Response) => {
-  const user = req.authUser!;
-  const groupId = String(req.params.groupId || '').trim().toUpperCase();
-  const action = typeof req.body?.action === 'string' ? req.body.action.trim().slice(0, 64) : 'entry';
-  const summary = typeof req.body?.summary === 'string' ? req.body.summary.trim().slice(0, 300) : '';
-  if (!summary) {
-    res.status(400).json({ error: 'Activity summary is required.' });
-    return;
-  }
-  const vault = loadVault();
-  const group = vault.groups[groupId];
-  if (!group) {
-    res.status(404).json({ error: 'Group not found.' });
-    return;
-  }
-  const member = vault.members[`${groupId}_${user.uid}`];
-  if (group.adminUid !== user.uid && (!member || member.status !== 'active')) {
-    res.status(403).json({ error: 'Access denied.' });
-    return;
-  }
-  recordActivity(vault, groupId, user.uid, user.name, action, summary);
-  saveVault(vault);
-  res.status(201).json({ ok: true });
-});
-
-// Utility hash endpoint for Cloud-only invite preparation (never returns plaintext)
-app.post('/api/groups/hash-password', requireAuth, async (req: AuthedRequest, res: Response) => {
+// Step 2: Generate a single manga panel or cover illustration with locked character anchors
+app.post('/api/manga/generate-panel', async (req: Request, res: Response) => {
   try {
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    if (password.length < 6 || password.length > 128) {
-      res.status(400).json({ error: 'Group password must be between 6 and 128 characters.' });
+    const promptEn = typeof req.body?.promptEn === 'string' ? req.body.promptEn.trim() : '';
+    const style: MangaStyle =
+      req.body?.style === 'pencil_sketch' ? 'pencil_sketch' : 'professional_manga';
+    const rawAspect = typeof req.body?.aspectRatio === 'string' ? req.body.aspectRatio : '4:3';
+    const aspectRatio = VALID_ASPECT_RATIOS.has(rawAspect) ? rawAspect : '4:3';
+    const isCover = Boolean(req.body?.isCover);
+    const emotion = typeof req.body?.emotion === 'string' ? req.body.emotion.trim() : '';
+    const cameraAngle =
+      typeof req.body?.cameraAngle === 'string' ? req.body.cameraAngle.trim() : '';
+    const locationDescription =
+      typeof req.body?.locationDescription === 'string'
+        ? req.body.locationDescription.trim().slice(0, 400)
+        : '';
+    const characters: CharacterInput[] = Array.isArray(req.body?.characters)
+      ? req.body.characters.slice(0, 6)
+      : [];
+
+    if (!promptEn || promptEn.length < 5) {
+      res.status(400).json({ error: 'দৃশ্যের বর্ণনা খালি রয়েছে।' });
       return;
     }
-    const secureCredentialHash = await hashGroupPassword(password);
-    res.json({ secureCredentialHash, hashAlgorithm: 'scrypt-v1' });
+
+    const characterBlock =
+      characters.length > 0
+        ? [
+            'CHARACTER CONSISTENCY SHEET (MUST match every detail precisely — never alter face, hair, clothing, or proportions):',
+            ...characters.map(
+              (c, i) =>
+                `${i + 1}. ${c.nameBn}: ${c.visualPromptAnchor || `${c.faceShape}, ${c.hairStyle} (${c.hairLength}), ${c.clothing}, ${c.bodyProportions}, ${c.distinctiveFeatures}`}`
+            ),
+          ].join('\n')
+        : '';
+
+    const fullPrompt = [
+      STYLE_DIRECTIVES[style],
+      isCover
+        ? 'COMPOSITION: Dramatic full-bleed manga book cover key visual, iconic focal character composition, rich atmospheric background, leaving slightly open dark/light space near top third for a title overlay later.'
+        : 'COMPOSITION: Single self-contained manga comic panel illustration filling the entire frame edge-to-edge.',
+      cameraAngle ? `CAMERA: ${cameraAngle}.` : '',
+      emotion ? `EMOTION & ATMOSPHERE: ${emotion}.` : '',
+      locationDescription ? `SETTING: ${locationDescription}.` : '',
+      characterBlock,
+      `SCENE TO DRAW: ${promptEn}`,
+      'CRITICAL NEGATIVE RULES: Absolutely NO text, NO Bengali script, NO English letters, NO speech bubbles, NO thought clouds, NO narration boxes, NO sound effect words, NO comic panel dividing lines, NO signatures, NO watermarks, NO borders, NO color.',
+    ]
+      .filter(Boolean)
+      .join('\n\n');
+
+    const ai = getGeminiClient();
+
+    const interaction = await withRetry(
+      () =>
+        ai.interactions.create({
+          model: IMAGE_MODEL,
+          input: fullPrompt,
+          store: false,
+          response_format: {
+            type: 'image',
+            aspect_ratio: aspectRatio as '1:1' | '3:4' | '4:3' | '16:9' | '9:16' | '2:3' | '3:2',
+          },
+        }),
+      1
+    );
+
+    const img = interaction.output_image;
+    if (!img?.data) {
+      throw new Error('ইমেজ মডেল কোনো ছবি তৈরি করেনি।');
+    }
+
+    const mimeType = img.mime_type || 'image/png';
+    res.json({
+      imageDataUrl: `data:${mimeType};base64,${img.data}`,
+      mimeType,
+      style,
+      aspectRatio,
+    });
   } catch (err) {
-    console.error('[MilkKhata] Hash error:', err);
-    res.status(500).json({ error: 'Failed to hash password.' });
+    console.error('[PoranGolpoAI] generate-panel error:', err);
+    const info = classifyGeminiError(err);
+    res.status(info.status).json({ error: info.message, code: info.code });
   }
 });
 
+// ---- Serve Vite in Dev / Dist in Prod ----
 const PORT = Number(process.env.PORT) || 3000;
 
 async function startServer() {
@@ -761,11 +491,15 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Milk Khata (Poran Studio) server running at http://localhost:${PORT}`);
+    console.log(
+      `PORAN GOLPO AI v1.0 (Poran Studio) running at http://localhost:${PORT} [AI key: ${
+        GEMINI_API_KEY ? 'configured' : 'missing'
+      }]`
+    );
   });
 }
 
 startServer().catch((err) => {
-  console.error('Failed to start Milk Khata server:', err);
+  console.error('Failed to start PORAN GOLPO AI server:', err);
   process.exit(1);
 });
