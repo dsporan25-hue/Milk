@@ -35,7 +35,7 @@ import java.util.Locale
 /**
  * Pure zero-AndroidX host activity for Milk Khata (com.poran.milkkhata).
  * Serves bundled assets over https://modified-slice-t83b3.firebaseapp.com/ (the project's
- * authorized Firebase authDomain) while routing /__/auth/* to Firebase's live servers.
+ * authorized Firebase authDomain) while routing /__/auth/ endpoints to Firebase's live servers.
  */
 class MainActivity : Activity() {
     companion object {
